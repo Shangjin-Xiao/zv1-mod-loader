@@ -4,13 +4,15 @@
 
 ## 1. Stock Camera Baseline Libraries (Sony ZV-1 CN, Firmware v2.01)
 
-| On-Camera Path | Expected SHA-256 |
+| On-Camera Path | Expected SHA-256 (Unmodified Stock CN fw 2.01) |
 |---|---|
 | `/usr/lib/libtestcmd.so` | `f56f6c5a35e021138e6a1dfffdba35847e38bbb26d6d49ef7dea9419ffb00fe8` |
-| `/usr/lib/viewUnified2.so` | `5235e89b...` (verify against your local fw 2.01 baseline) |
-| `/usr/lib/libObj.so` | `6f054bbb...` (verify against your local fw 2.01 baseline) |
-| `/usr/lib/CautionConfig.so` | `3dd48305fdf77629b9b2d54f65cbb9b39dbf7cee1444c0ee3995e5e0886f90a1` |
-| `/usr/lib/viewUnified4.so` | `52486f978642050ca1d91ec31d622243afcd1b9d0c9ff929e878d29f4228d4be` |
+| `/usr/lib/viewUnified2.so` | `6df626f5ea17970ddd48aeca52eeb924d119b22b8ed491ee643c907b033a840e` |
+| `/usr/lib/libObj.so` | `49fd771830f5efc27d79ebef965eeadf68dad6fcae4b22710ed7b4af1350068d` |
+| `/usr/lib/CautionConfig.so` | `5b0152c3c936a26b2638023916bc739e2ec54804240296fe8f16af36d22cd11a` |
+| `/usr/lib/viewUnified4.so` | `acec670d203e7d847514493becc727714af65477e61897d224d0d4c394eaa4fb` |
+
+> **Note**: These hashes correspond to unmodified stock CN firmware v2.01. At runtime, `zv1_mlv2_loader.so` patches only `libtestcmd.so` (`+0x2800` cave) and `viewUnified2.so` (`0x7F4D30`, `0x7F5168`, `0x7F572C`, `0x9F0CF0`, `0x9F0D70`) in RAM; unrelated patches at non-overlapping offsets do not alter those sites, though cameras with prior library modifications will naturally show different whole-file digests and must be verified against their own known baseline before installing.
 
 ## 2. Deployed Loader & MLv2 Package Artifacts (Verified Build)
 

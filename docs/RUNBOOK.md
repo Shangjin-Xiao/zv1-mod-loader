@@ -1,10 +1,10 @@
 # Stage 0–2 Installation, Rehearsal, and Rollback Runbook (Sony ZV-1 fw 2.01 CN)
 
-[English](RUNBOOK.md) | [简体中文](RUNBOOK.zh-CN.md)
+English | [简体中文](RUNBOOK.zh-CN.md)
 
 > [!CAUTION]
 > **Verified ONLY on China mainland (CN) Sony ZV-1 firmware v2.01.**
-> Do not execute on other regions or firmware versions. Never skip the Stage 1.4 `LD_BIND_NOW=1` rehearsal gate or the Stage 1.7 `.disable`-armed cold boot check.
+> Do not execute on other regions or firmware versions. Never skip the Stage 1.4 `LD_BIND_NOW=1` rehearsal gate or the Stage 1.6 `.disable`-armed cold boot check.
 
 ## Camera Shell Ground Rules
 
@@ -74,7 +74,7 @@ Expected: `/setting/zv1_mlv2_loader.disable` exists with size `0`.
 Pull the battery for `>= 30 s`, boot normally, and connect PMCA **without pressing MENU** (this also confirms PMCA works without entering MENU). Verify `.disable` (0 B), `.so` hash, and that `/setting/mode` is still empty.
 
 ### 1.4 Mandatory `LD_BIND_NOW=1` Rehearsal Gate
-**Do NOT proceed to Stage 1.6 unless every check below passes:**
+**Do NOT proceed to Stage 1.5 unless every check below passes:**
 ```sh
 LD_PRELOAD=/nonexistent_test.so /bin/busybox true 2>/tmp/rehearsal.err
 /bin/busybox cat /tmp/rehearsal.err
@@ -98,7 +98,7 @@ Pass criteria:
 
 ## Stage 1 (Part B) — Arming the Entry Point (Dual Confirmation)
 
-### 1.6a Write `/setting/mode/preload` (27 B, No Trailing Newline)
+### 1.5a Write `/setting/mode/preload` (27 B, No Trailing Newline)
 Writing `preload` alone does not activate `LD_PRELOAD` until `dmode` is written.
 ```sh
 printf '/setting/zv1_mlv2_loader.so' > /setting/mode/.preload.tmp && (/bin/busybox chmod 644 /setting/mode/.preload.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.preload.tmp /setting/mode/preload && /bin/busybox sync
@@ -111,14 +111,14 @@ Pass criteria:
 - `wc -c` = `27`
 - `PRELOAD-OK`
 
-### 1.6b-pre Final Pre-Arming Verification
+### 1.5b-pre Final Pre-Arming Verification
 ```sh
 /bin/busybox ls -l /setting/zv1_mlv2_loader.disable
 /bin/busybox sha256sum /setting/zv1_mlv2_loader.so
 ```
 Confirm `.disable` is still present (`0` bytes) and `.so` matches the expected full 64-char SHA-256.
 
-### 1.6b [High-Risk Gate — Confirmation #1] Write `/setting/mode/dmode` (2 B `3p`, No Newline)
+### 1.5b [High-Risk Gate — Confirmation #1] Write `/setting/mode/dmode` (2 B `3p`, No Newline)
 ```sh
 printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/.dmode.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.dmode.tmp /setting/mode/dmode && /bin/busybox sync
 /bin/busybox xxd -p /setting/mode/dmode
@@ -135,7 +135,7 @@ If ANY byte is wrong, **DO NOT reboot** — run the emergency abort immediately:
 /bin/busybox rm -f /setting/mode/dmode /setting/mode/.dmode.tmp && /bin/busybox sync && /bin/busybox rm -f /setting/mode/preload /setting/mode/.preload.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/
 ```
 
-### 1.7 First Armed Cold Boot with `.disable` Present
+### 1.6 First Armed Cold Boot with `.disable` Present
 1. Pull battery `>= 30 s`, power on, wait `135–150 s` without pressing MENU, then connect PMCA:
    ```sh
    for p in /proc/[0-9]*; do if [ "$(/bin/busybox cat $p/comm 2>/dev/null)" = "im.elf" ]; then echo "=== IM_PID=${p#/proc/} ==="; /bin/busybox grep libtestcmd $p/maps; /bin/busybox grep zv1_mlv2 $p/maps; fi; done
@@ -158,7 +158,7 @@ Pass criteria (all 5 required):
 - `pos.bin` = `7f454c46` (4 B)
 - `cave.bin` = `e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad` (2048 B all-zero)
 
-### 1.8 [Confirmation #2] Remove `.disable` to Activate
+### 1.7 [Confirmation #2] Remove `.disable` to Activate
 ```sh
 /bin/busybox rm -f /setting/zv1_mlv2_loader.disable && /bin/busybox sync && /bin/busybox ls -la /setting/zv1_mlv2_loader.disable 2>&1
 ```

@@ -4,7 +4,7 @@
 
 > [!CAUTION]
 > **仅在国行（CN）Sony ZV-1 固件 v2.01 实机验证。**
-> 其他地区或固件版本请勿盲刷。严禁跳过阶段 1.4 的 `LD_BIND_NOW=1` 预演门或阶段 1.7 的带 `.disable` 首次冷启动核验。
+> 其他地区或固件版本请勿盲刷。严禁跳过阶段 1.4 的 `LD_BIND_NOW=1` 预演门或阶段 1.6 的带 `.disable` 首次冷启动核验。
 
 ## 实机 Shell 铁律
 
@@ -73,7 +73,7 @@
 ### 1.3 未武装冷启动预检
 拔电池 `>= 30 s` → 冷启动，**不按 MENU 直接插 USB 连 PMCA**（顺带确认不开菜单即可连 PMCA）。复核 `.disable`（0 B）、`.so` 哈希、`/setting/mode` 仍为空。
 
-### 1.4 局部 `LD_BIND_NOW=1` 预演门（不过严禁进入 1.6！）
+### 1.4 局部 `LD_BIND_NOW=1` 预演门（不过严禁进入 1.5！）
 ```sh
 LD_PRELOAD=/nonexistent_test.so /bin/busybox true 2>/tmp/rehearsal.err
 /bin/busybox cat /tmp/rehearsal.err
@@ -92,9 +92,9 @@ echo "exit2=$?"
 
 ---
 
-## 阶段 1 后半段（武装入口 — 6a / 6b 双确认）
+## 阶段 1 后半段（武装入口 — 5a / 5b 双确认）
 
-### 1.6a 先写 `/setting/mode/preload`（27 B，无换行）
+### 1.5a 先写 `/setting/mode/preload`（27 B，无换行）
 单独写 `preload` 不会触发加载，仍处于安全态。
 ```sh
 printf '/setting/zv1_mlv2_loader.so' > /setting/mode/.preload.tmp && (/bin/busybox chmod 644 /setting/mode/.preload.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.preload.tmp /setting/mode/preload && /bin/busybox sync
@@ -104,14 +104,14 @@ printf '/setting/zv1_mlv2_loader.so' > /setting/mode/.preload.tmp && (/bin/busyb
 ```
 硬判据：`2f73657474696e672f7a76315f6d6c76325f6c6f616465722e736f`、`27`、`PRELOAD-OK`。
 
-### 1.6b-pre 写 `dmode` 前最终现场复核
+### 1.5b-pre 写 `dmode` 前最终现场复核
 ```sh
 /bin/busybox ls -l /setting/zv1_mlv2_loader.disable
 /bin/busybox sha256sum /setting/zv1_mlv2_loader.so
 ```
 确认 `.disable` 仍在且为 `0` 字节、`.so` 完整哈希无误。
 
-### 1.6b 【高危转折点 — 确认 #1】写 `/setting/mode/dmode`（2 B `3p`，无换行）
+### 1.5b 【高危转折点 — 确认 #1】写 `/setting/mode/dmode`（2 B `3p`，无换行）
 ```sh
 printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/.dmode.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.dmode.tmp /setting/mode/dmode && /bin/busybox sync
 /bin/busybox xxd -p /setting/mode/dmode
@@ -123,7 +123,7 @@ printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/
 /bin/busybox rm -f /setting/mode/dmode /setting/mode/.dmode.tmp && /bin/busybox sync && /bin/busybox rm -f /setting/mode/preload /setting/mode/.preload.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/
 ```
 
-### 1.7 带 `.disable` 标记的首次武装冷启动核验
+### 1.6 带 `.disable` 标记的首次武装冷启动核验
 1. 拔电池 `>= 30 s` → 开机画面后静默等 `135–150 s` → 不按 MENU 直接连 PMCA：
    ```sh
    for p in /proc/[0-9]*; do if [ "$(/bin/busybox cat $p/comm 2>/dev/null)" = "im.elf" ]; then echo "=== IM_PID=${p#/proc/} ==="; /bin/busybox grep libtestcmd $p/maps; /bin/busybox grep zv1_mlv2 $p/maps; fi; done
@@ -141,7 +141,7 @@ printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/
    ```
 5 项硬判据全中：`maps` 含 `/setting/zv1_mlv2_loader.so`、`.fails` 不存在、`/tmp_bt/mlv2` 不存在、`pos.bin` == `7f454c46`、`cave.bin` == `e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad`。
 
-### 1.8 【确认 #2】删除 `.disable` 正式激活
+### 1.7 【确认 #2】删除 `.disable` 正式激活
 ```sh
 /bin/busybox rm -f /setting/zv1_mlv2_loader.disable && /bin/busybox sync && /bin/busybox ls -la /setting/zv1_mlv2_loader.disable 2>&1
 ```

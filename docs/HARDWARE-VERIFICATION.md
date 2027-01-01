@@ -20,14 +20,14 @@ This document summarizes the sanitized offline and on-camera verification chain 
 - Formal rehearsal #2 (`LD_BIND_NOW=1 LD_PRELOAD=/setting/zv1_mlv2_loader.so /bin/busybox ls /setting`): `exit2=0`, `0` bytes stderr.
 - `/setting/zv1_mlv2_loader.fails`: absent.
 
-### Stage 1.7 — First Armed Cold Boot with `.disable` Present
+### Stage 1.6 — First Armed Cold Boot with `.disable` Present
 - `im.elf` mapped `/setting/zv1_mlv2_loader.so` (`r-xp`, `r--p`, `rw-p`).
 - PMCA connected normally over USB without pressing MENU.
 - `/setting/zv1_mlv2_loader.fails`: absent; `/tmp_bt/mlv2`: absent.
 - `libtestcmd.so` base header readback: `7f454c46` (4 B).
 - `libtestcmd.so+0x2800` cave readback (2,048 B): `e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad` (all zero, untouched).
 
-### Stage 1.8 & Stage 2 — Active Cold Boot & Plugin Smoke Test
+### Stage 1.7 & Stage 2 — Active Cold Boot & Plugin Smoke Test
 - `/tmp_bt/mlv2/core.bin` staged SHA-256: `421beea609a9a8ccc7c2fff6350339efe4cc182e5d717a37164794861e7ab414`.
 - `/tmp_bt/mlv2/sd-managed` and `/tmp_bt/mods/ZV1Hello.mod` present.
 - `/tmp_bt/mlv2/loader.log` (sanitized full 3-stage proof):

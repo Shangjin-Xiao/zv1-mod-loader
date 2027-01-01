@@ -301,13 +301,13 @@ int main(int argc, char **argv) {
           r == ZV1L_INSTALLED_UNPROVEN && read_fails(fb, sizeof(fb)) > 0 && !strcmp(fb, "1\n"), rname(r));
     teardown();
 
-    /* 12. P1-2 regression: ShimState+4 holds shim_fnv instead of core_fnv -> MUST NOT match ACTIVE */
+    /* 12. ShimState+4 holds shim_fnv instead of core_fnv -> MUST NOT match ACTIVE */
     setup_sandbox(1);
     setup_memory();
     memcpy(g_state + 4, &g_shim_fnv, 4);
     zv1l_host_set_slot_watch(TC_BASE + ZV1_CAVE_OFF, STATE_BASE);
     r = zv1l_worker();
-    check("P1-2 regression: wrong shim_fnv in ShimState+4 does NOT pass as ACTIVE",
+    check("wrong shim_fnv in ShimState+4 does NOT pass as ACTIVE",
           r == ZV1L_INSTALLED_UNPROVEN, rname(r));
     teardown();
 
@@ -320,7 +320,7 @@ int main(int argc, char **argv) {
           r == ZV1L_ACTIVE && read_fails(fb, sizeof(fb)) > 0 && !strcmp(fb, "0\n"), rname(r));
     teardown();
 
-    /* 14. P2-1 regression: unwritable .fails refuses to patch memory */
+    /* 14. unwritable .fails refuses to patch memory */
     setup_sandbox(1);
     setup_memory();
     {
@@ -332,7 +332,7 @@ int main(int argc, char **argv) {
     hooks_stock = !memcmp(g_view + ZV1_HOOK_SET_ROOT_OFF, ORIG_SET_ROOT, 16);
     cave_zero = 1;
     for (uint32_t i = 0; i < g_shim_size; i++) if (g_tc[ZV1_CAVE_OFF + i]) cave_zero = 0;
-    check("P2-1 regression: unwritable .fails -> WRITE_FAIL, memory untouched",
+    check("unwritable .fails -> WRITE_FAIL, memory untouched",
           r == ZV1L_WRITE_FAIL && hooks_stock && cave_zero, rname(r));
     teardown();
 
@@ -346,17 +346,17 @@ int main(int argc, char **argv) {
           r == ZV1L_ACTIVE && read_fails(fb, sizeof(fb)) > 0 && !strcmp(fb, "0\n"), rname(r));
     teardown();
 
-    /* 16. P1-A regression: Phase 9b slot appears but ShimState never validates -> fails re-armed to F+1 */
+    /* 16. Phase 9b slot appears but ShimState never validates -> fails re-armed to F+1 */
     setup_sandbox(1);
     setup_memory();
     memcpy(g_state + 4, &g_shim_fnv, 4); /* wrong FNV -> never validates */
     zv1l_host_set_delayed_slot_watch(TC_BASE + ZV1_CAVE_OFF, STATE_BASE, 100);
     r = zv1l_worker();
-    check("P1-A regression: Phase 9b unvalidated slot re-arms fails to 1",
+    check("Phase 9b unvalidated slot re-arms fails to 1",
           r == ZV1L_INSTALLED_UNPROVEN && read_fails(fb, sizeof(fb)) > 0 && !strcmp(fb, "1\n"), rname(r));
     teardown();
 
-    /* 17. P1-B regression: in-place 2-byte .fails preserves exact 2-byte size and inode */
+    /* 17. in-place 2-byte .fails preserves exact 2-byte size and inode */
     setup_sandbox(1);
     setup_memory();
     put_file("setting/zv1_mlv2_loader.fails", "0\n", 2);
@@ -368,7 +368,7 @@ int main(int argc, char **argv) {
         zv1l_host_set_slot_watch(TC_BASE + ZV1_CAVE_OFF, STATE_BASE);
         r = zv1l_worker();
         stat(fpath, &st2);
-        check("P1-B regression: in-place 2B .fails preserves inode and size=2",
+        check("in-place 2B .fails preserves inode and size=2",
               r == ZV1L_ACTIVE && st1.st_ino == st2.st_ino && st2.st_size == 2 &&
               read_fails(fb, sizeof(fb)) == 2 && !strcmp(fb, "0\n"), rname(r));
     }

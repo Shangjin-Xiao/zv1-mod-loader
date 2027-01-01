@@ -96,7 +96,7 @@ static uint32_t maps_base(const char *maps, const char *leaf) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Fail counter (write-ahead crash evidence; see DESIGN.md §4).        */
+/* Fail counter (write-ahead crash evidence; see docs/DESIGN.md §3.2). */
 /* ------------------------------------------------------------------ */
 static uint32_t fails_read(void) {
     uint8_t *buf;
@@ -107,7 +107,7 @@ static uint32_t fails_read(void) {
     return v;
 }
 
-/* Fixed 2-byte in-place overwrite without O_TRUNC (P1-B fix):
+/* Fixed 2-byte in-place overwrite without O_TRUNC:
  * On single-FAT FAT12 (/setting, nfats=1, 16 KiB clusters), O_TRUNC frees and reallocates
  * the FAT entry on every write and leaves a 0-byte window on power loss. Overwriting 2 bytes
  * at offset 0 without O_TRUNC touches only the existing data sector and never mutates FAT1. */
@@ -204,7 +204,7 @@ enum zv1l_result zv1l_worker(void) {
 
     /* 2. Validate the package against the compiled-in pins before touching anything else.
      *    Also extract expected_core_fnv from core.bin header (+12), which shim.bin writes
-     *    into ShimState+4 upon successful core load (P1-2 fix: do NOT compare against req.fnv). */
+     *    into ShimState+4 upon successful core load (must compare against core_fnv, not req.fnv). */
     uint8_t digest[32];
     uint8_t *req_buf = 0, *core_buf = 0;
     uint32_t req_len = 0, core_len = 0, expected_core_fnv = 0;
@@ -349,7 +349,7 @@ enum zv1l_result zv1l_worker(void) {
         return ZV1L_STATE_REFUSED;
     }
 
-    /* 8. Write-ahead fail evidence (hard fail-closed if persist fails: P2-1 fix),
+    /* 8. Write-ahead fail evidence (hard fail-closed if persist fails),
      *    then install in the guard's order: shim, rect slots, hooks — each write
      *    read back before the next. */
     if (fails_write(fails + 1) != 0) {
@@ -397,7 +397,7 @@ enum zv1l_result zv1l_worker(void) {
     free(req_buf);
     zv1l_log("installed", req.fnv);
 
-    /* 9. Proof watch (P1-2 + P1-A + P2 fixes):
+    /* 9. Two-phase proof watch (see docs/DESIGN.md §3.3):
      *    Phase 9a (0..20 s): keep write-ahead fails+1 on disk so any boot/patch crash
      *    trips the 3-strike circuit breaker. Validate slot pointer alignment/range before
      *    reading ShimState (M2SH + pinned core.bin FNV 0xfff76e38).

@@ -170,7 +170,7 @@ def main():
     print("  note: Tag_ABI_VFP_args absent everywhere = base PCS (softfp) "
           "argument passing; e_flags float bits differ (modern toolchain sets "
           "EF_ARM_ABI_FLOAT_SOFT=0x200, firmware toolchain left both float "
-          "bits 0) -- see REBUILD report.")
+          "bits 0) -- see docs/DESIGN.md (Old-glibc Binary Compatibility).")
 
     print(f"\nsummary: {len(undef)} undefined, {n_ok} version-verified OK, "
           f"{n_weak_absent} weak-unversioned, {len(failures)} failures")
