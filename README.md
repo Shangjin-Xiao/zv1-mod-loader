@@ -6,6 +6,8 @@ A fail-closed, `LD_PRELOAD`-based delivery loader for **Mod Loader v2 (MLv2)** o
 
 It loads into `im.elf` via the stock `/setting/mode/dmode` (`3p`) + `/setting/mode/preload` mechanism, waits for `libtestcmd.so` and `viewUnified2.so`, verifies SHA-256 and FNV-1a pins, stages `core.bin` and `.mod` plugins into `/tmp_bt`, and installs the relocated MLv2 shim and menu hooks in-process.
 
+![Mods tab](docs/zv1-mods-tab.jpg)
+
 > [!CAUTION]
 > **Hardware & Firmware Scope**
 > Verified **ONLY** on a **China mainland (CN) Sony ZV-1 running firmware v2.01**.
