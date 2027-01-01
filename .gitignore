@@ -1,0 +1,18 @@
+# Build outputs and local binaries
+out/
+build/
+fwlib/
+*.so
+*.so.*
+*.o
+*.elf
+*.bin
+*.req
+*.mod
+*.zip
+test_zv1_loader_host
+
+# Python & OS
+__pycache__/
+*.pyc
+.DS_Store
