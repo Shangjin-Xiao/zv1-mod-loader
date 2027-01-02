@@ -2,7 +2,7 @@
 
 ## 1. Scope and Responsibility
 
-`zv1_mlv2_loader.so` is a small ARMv7-A soft-float shared library (`17,788` bytes stripped) installed at `/setting/zv1_mlv2_loader.so` and loaded exclusively into `im.elf` via the stock `bootin.elf` mechanism:
+`zv1_mlv2_loader.so` is a small ARMv7-A soft-float shared library (`17,816` bytes stripped in the current verified build; see [HASHES.md](HASHES.md)) installed at `/setting/zv1_mlv2_loader.so` and loaded exclusively into `im.elf` via the stock `bootin.elf` mechanism:
 
 - `/setting/mode/preload` = `/setting/zv1_mlv2_loader.so` (27 bytes, no trailing newline)
 - `/setting/mode/dmode` = `3p` (2 bytes, no trailing newline)
@@ -47,7 +47,7 @@ Because `LD_PRELOAD` constructors execute before `im.elf` `dlopen()`s `libtestcm
 ### 3.3 Two-Phase Proof Watch (Phase 9a / 9b)
 After the shim, rect slots, and hooks are written and verified:
 
-- **Phase 9a (0–20 s, 80 × 250 ms)**: Keeps write-ahead `fails + 1` on disk so any immediate crash trips the 3-strike breaker. Polls the cave slot word (`cave + 0`) for an aligned pointer `>= 0x10000`, then verifies `ShimState.magic == 0x4853324D` (`"M2SH"`) and `ShimState.core_fnv == expected_core_fnv` (`ZV1_PIN_CORE_FNV`, extracted from `core.bin` header+12 — **not** `req.fnv`, which is the shim's FNV).
+- **Phase 9a (0 to 20 s, 80 x 250 ms)**: Keeps write-ahead `fails + 1` on disk so any immediate crash trips the 3-strike breaker. Polls the cave slot word (`cave + 0`) for an aligned pointer `>= 0x10000`, then verifies `ShimState.magic == 0x4853324D` (`"M2SH"`) and `ShimState.core_fnv == expected_core_fnv` (`ZV1_PIN_CORE_FNV`, extracted from `core.bin` header+12, not `req.fnv`, which is the shim's FNV).
   - If verified, clears `.fails` to `0\n`, logs `active`, and returns `ZV1L_ACTIVE`.
   - If 20 s elapse without crashing `im.elf`, restores `.fails` to its pre-boot value and logs `alive`. This ensures normal shooting boots where the user never presses MENU do not accumulate false strikes.
 - **Phase 9b (20–180 s, 640 × 250 ms)**: Continues watching for the first MENU open. As soon as a valid non-zero slot pointer appears in `cave + 0`, immediately re-arms `.fails` to `fails + 1` before validating `M2SH` + `expected_core_fnv`, then clears `.fails` to `0\n` upon full confirmation.

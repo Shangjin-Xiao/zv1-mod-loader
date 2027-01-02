@@ -8,14 +8,14 @@ English | [简体中文](RUNBOOK.zh-CN.md)
 
 ## Camera Shell Ground Rules
 
-1. **Always prefix external commands with `/bin/busybox `** — ZV-1 BusyBox lacks `od`, `tr`, and `df`, and shell builtins differ from desktop Linux.
-2. **`/tmp` is flash-backed (`nflasha10`)** — always `rm -f` any temporary files under `/tmp` and run `/bin/busybox sync` immediately after use.
-3. **`/setting/mode` exists and is empty in stock firmware** — **NEVER run `rmdir /setting/mode`** during rollback.
+1. **Always prefix external commands with `/bin/busybox `:** ZV-1 BusyBox lacks `od`, `tr`, and `df`, and shell builtins differ from desktop Linux.
+2. **`/tmp` is flash-backed (`nflasha10`):** Always `rm -f` any temporary files under `/tmp` and run `/bin/busybox sync` immediately after use.
+3. **`/setting/mode` exists and is empty in stock firmware:** **NEVER run `rmdir /setting/mode`** during rollback.
 4. **Never chain unrelated `rm` commands** during rollback; remove `dmode` first, `sync`, verify, then remove `preload`.
 
 ---
 
-## Stage 0 — Read-Only Baseline Verification
+## Stage 0: Read-Only Baseline Verification
 
 Confirm your camera's stock library SHA-256 hashes match [HASHES.md](HASHES.md) before writing anything:
 
@@ -23,11 +23,11 @@ Confirm your camera's stock library SHA-256 hashes match [HASHES.md](HASHES.md) 
 /bin/busybox sha256sum /usr/lib/libtestcmd.so /usr/lib/viewUnified2.so /usr/lib/libObj.so /usr/lib/CautionConfig.so /usr/lib/viewUnified4.so
 ```
 
-All 5 full 64-character SHA-256 digests must match [HASHES.md](HASHES.md). If any digest differs, **STOP** — your firmware does not match this layout.
+All 5 full 64-character SHA-256 digests must match [HASHES.md](HASHES.md). If any digest differs, **STOP**. Your firmware does not match this layout.
 
 ---
 
-## Stage 1 (Part A) — Zero-Risk Staging (Before Arming `preload` / `dmode`)
+## Stage 1 (Part A): Zero-Risk Staging (Before Arming `preload` / `dmode`)
 
 ### 1.0 Pre-write TOCTOU Check & `/setting` Entry Count
 ```sh
@@ -55,7 +55,7 @@ Expected: `/setting/zv1_mlv2_loader.disable` exists with size `0`.
    push ZV1Hello.mod /setting/mlv2_pkg/mods/.ZV1Hello.mod.tmp
    push zv1_mlv2_loader.so /setting/.zv1_mlv2_loader.so.tmp
    ```
-3. Re-enter `shell` and verify all 4 full 64-char SHA-256 digests and `.so` byte size (`17788`):
+3. Re-enter `shell` and verify all 4 full 64-char SHA-256 digests and `.so` byte size (`17816`, matching [HASHES.md](HASHES.md)):
    ```sh
    /bin/busybox sha256sum /setting/mlv2_pkg/boot-mod-loader/.mlv2.req.tmp /setting/mlv2_pkg/boot-mod-loader/.core.bin.tmp /setting/mlv2_pkg/mods/.ZV1Hello.mod.tmp /setting/.zv1_mlv2_loader.so.tmp
    /bin/busybox wc -c /setting/.zv1_mlv2_loader.so.tmp
@@ -96,7 +96,7 @@ Pass criteria:
 
 ---
 
-## Stage 1 (Part B) — Arming the Entry Point (Dual Confirmation)
+## Stage 1 (Part B): Arming the Entry Point (Dual Confirmation)
 
 ### 1.5a Write `/setting/mode/preload` (27 B, No Trailing Newline)
 Writing `preload` alone does not activate `LD_PRELOAD` until `dmode` is written.
@@ -118,7 +118,7 @@ Pass criteria:
 ```
 Confirm `.disable` is still present (`0` bytes) and `.so` matches the expected full 64-char SHA-256.
 
-### 1.5b [High-Risk Gate — Confirmation #1] Write `/setting/mode/dmode` (2 B `3p`, No Newline)
+### 1.5b [High-Risk Gate, Confirmation #1] Write `/setting/mode/dmode` (2 B `3p`, No Newline)
 ```sh
 printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/.dmode.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.dmode.tmp /setting/mode/dmode && /bin/busybox sync
 /bin/busybox xxd -p /setting/mode/dmode
@@ -130,7 +130,7 @@ Pass criteria:
 - `wc -c` = `2`
 - `/setting/mode/` contains only `dmode` and `preload`
 
-If ANY byte is wrong, **DO NOT reboot** — run the emergency abort immediately:
+If ANY byte is wrong, **DO NOT reboot**. Run the emergency abort immediately:
 ```sh
 /bin/busybox rm -f /setting/mode/dmode /setting/mode/.dmode.tmp && /bin/busybox sync && /bin/busybox rm -f /setting/mode/preload /setting/mode/.preload.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/
 ```
@@ -169,7 +169,7 @@ Pass criteria (all 5 required):
 
 ---
 
-## Stage 2 — On-Camera Acceptance
+## Stage 2: On-Camera Acceptance
 
 1. **Boot & Log Proof**:
    ```sh
@@ -177,7 +177,7 @@ Pass criteria (all 5 required):
    /bin/busybox ls -la /tmp_bt/mlv2 /tmp_bt/mods /setting/zv1_mlv2_loader.fails
    /bin/busybox cat /tmp_bt/mlv2/loader.log
    ```
-   Expected: `core.bin` matches [HASHES.md](HASHES.md); `sd-managed` and `ZV1Hello.mod` exist; `loader.log` shows `loader installed 51283615`, `loader alive fff76e38`, `loader active fff76e38`; `.fails` is 2 bytes (`0\n`).
+   Expected: `core.bin` matches [HASHES.md](HASHES.md); `sd-managed` and `ZV1Hello.mod` exist; `loader.log` shows `loader installed c050b2fb` (Rev 2 shim FNV; `51283615` on Rev 1), `loader alive fff76e38`, `loader active fff76e38`; `.fails` is 2 bytes (`0\n`).
 2. **Plugin Smoke Test (`ZV1Hello.mod`)**: Open MENU -> **Mods** tab -> toggle **ZV1 Loader Test** ON and OFF -> verify `/tmp_bt/mods/zv1_hello.log` records `ZV1_HELLO on` and `ZV1_HELLO off`.
 3. **Disable Paths**: Confirm re-adding 0-byte `.disable` suppresses activation; renaming `/setting/mlv2_pkg` to `/setting/mlv2_pkg.off` silently skips activation without incrementing `.fails`.
 
@@ -185,13 +185,13 @@ Pass criteria (all 5 required):
 
 ## Rollback A (Complete Uninstall) & Rollback B (Temporary Disable)
 
-### Rollback B — Temporary Disable (Fastest)
+### Rollback B: Temporary Disable (Fastest)
 ```sh
 : > /setting/.zv1_mlv2_loader.disable.tmp && /bin/busybox sync && /bin/busybox mv /setting/.zv1_mlv2_loader.disable.tmp /setting/zv1_mlv2_loader.disable && /bin/busybox sync
 ```
 Pull battery `>= 30 s` and cold boot.
 
-### Rollback A — Full Removal to 100% Stock
+### Rollback A: Full Removal to 100% Stock
 **Follow the exact order below. NEVER merge `rm` lines and NEVER run `rmdir /setting/mode`:**
 ```sh
 /bin/busybox rm -f /setting/mode/dmode /setting/mode/.dmode.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/dmode 2>&1
