@@ -43,3 +43,13 @@ This document summarizes the sanitized offline and on-camera verification chain 
   ZV1_HELLO off
   ```
 - All 5 stock system libraries remained unchanged on flash; shooting, playback, and menu navigation operated with zero regressions.
+
+## 3. Revision 2 — Mods Tab-Bar Vertical-Line Fix (Hardware-Verified)
+
+- **Root Cause**: The initial ZV-1 shim (, FNV ) called  instead of the ZV-1 tab-bar icon widget offset , causing stray vertical-line artifacts to appear across the top MENU tab bar when switching tabs.
+- **Fix**: Patched  to target  (,  bytes, SHA-256 , shim FNV ) and rebuilt  ( bytes, SHA-256 ) with updated .
+- **Offline Verification**:
+  -  confirmed exact Thumb-2  calculation at .
+  - : .
+  - : **ALL PASSED**.
+- **On-Camera Verification**: Atomic  -> SHA-256 ->  replacement on Sony ZV-1 CN fw 2.01; cold reboot and full MENU tab-bar traversal (including the Mods tab) confirmed all stray vertical lines are completely eliminated.

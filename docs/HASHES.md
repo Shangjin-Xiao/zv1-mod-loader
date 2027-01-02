@@ -18,8 +18,8 @@
 
 | On-Camera Path | Bytes | Expected SHA-256 / Hex | Notes |
 |---|---:|---|---|
-| `/setting/zv1_mlv2_loader.so` | `17,788` | `5a0c3e7e9dc86276131883dfc4093c7644ca88014c1a40cf57f25944c63b9f78` | Reproducible ARMv7-A soft-float build, `-fvisibility=hidden`, 31/31 glibc 2.11.2 symbols verified |
-| `/setting/mlv2_pkg/boot-mod-loader/mlv2.req` | `1,144` | `514315ff7e111ddda71f63fc513905018fb237665bf0392e6140b5e6133f7c69` | Pinned via `ZV1_PIN_REQ_SHA256` (shim FNV `0x51283615`) |
+| `/setting/zv1_mlv2_loader.so` | `17,816` | `21cb41e672050b3306387aa3c70c1cd3b55643339c42fa185b587a6c1b751cab` | Reproducible ARMv7-A soft-float build, `-fvisibility=hidden`, 35/35 glibc 2.11.2 symbols verified (tab-bar fix pins) |
+| `/setting/mlv2_pkg/boot-mod-loader/mlv2.req` | `1,144` | `cc1f157fc70c44bba976d6d448200f1637dce399983d0c49c01e2a62e6dbe797` | Pinned via `ZV1_PIN_REQ_SHA256` (shim FNV `0xc050b2fb`, tab-bar icon offset `menu + 0x097C` fix) |
 | `/setting/mlv2_pkg/boot-mod-loader/core.bin` | `10,696` | `421beea609a9a8ccc7c2fff6350339efe4cc182e5d717a37164794861e7ab414` | Pinned via `ZV1_PIN_CORE_SHA256` & `ZV1_PIN_CORE_FNV` (`0xfff76e38`) |
 | `/setting/mlv2_pkg/mods/ZV1Hello.mod` | `268` | `8d2d625266ae7925d405f1e457a1c58a2405655cd72b000d93686b2e13977d77` | Hookless verification plugin (`ZV1 Loader Test`) |
 | `/setting/mode/preload` | `27` | hex: `2f73657474696e672f7a76315f6d6c76325f6c6f616465722e736f` | `/setting/zv1_mlv2_loader.so` (no trailing newline) |
