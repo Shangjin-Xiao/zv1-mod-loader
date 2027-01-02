@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")||"light dark"}catch(e){}</script>
+<script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")||"light dark"}catch(e){}
+(function(){var l="";try{l=localStorage.getItem("ws.lang")||""}catch(e){}if(l!=="zh"&&l!=="en"){var a=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:(navigator.language?[navigator.language]:[]);l="en";for(var i=0;i<a.length;i++){var s=String(a[i]||"").trim().toLowerCase();if(!s)continue;if(s==="zh"||s.indexOf("zh-")===0||s.indexOf("zh_")===0){l="zh";break}if(s==="en"||s.indexOf("en-")===0||s.indexOf("en_")===0){l="en";break}}}document.documentElement.lang=l==="zh"?"zh-CN":"en"})();</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 <title>WiFiSync · ZV-1</title>
@@ -62,7 +63,9 @@ svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .conn.on::before{background:var(--ok)}.conn.off::before{background:var(--bad)}
 .ib{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);transition:background .15s,color .15s}
 .ib:hover{background:var(--sf2);color:var(--ink)}
-.ib:active,.btn:active{transform:scale(.98)}
+.ib:active,.btn:active,.langbtn:active{transform:scale(.98)}
+.langbtn{height:32px;min-width:38px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:550;letter-spacing:.01em;color:var(--ink2);background:var(--sf);border:1px solid var(--ln);white-space:nowrap;transition:border-color .15s,background .15s,color .15s,transform .12s}
+.langbtn:hover{border-color:var(--ln2);background:var(--sf2);color:var(--ink)}
 .th .sun{display:none}
 :root:has(>head>meta[content=dark]) .th .sun{display:block}:root:has(>head>meta[content=dark]) .th .moon{display:none}
 @media (prefers-color-scheme:dark){:root:not(:has(>head>meta[content=light])) .th .sun{display:block}:root:not(:has(>head>meta[content=light])) .th .moon{display:none}}
@@ -273,7 +276,7 @@ details.logd[open] .chev{rotate:90deg}
 
 /* auth gate */
 #auth{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:var(--bg)}
-#auth .ath{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+#auth .ath-bar{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px}
 .acard{width:min(368px,100%);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:28px 24px 24px;box-shadow:var(--sh-lg)}
 .abrand{display:flex;align-items:center;gap:9px;margin-bottom:20px;color:var(--ink)}
 .abrand .aic{width:32px;height:32px;border-radius:8px;background:var(--ac-bg);color:var(--ac);display:grid;place-items:center;flex:none}
@@ -324,36 +327,37 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.5 17.5 0 0 1-3.4 4.4M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.5-1"/></symbol>
 </svg>
 
-<nav class="rail" aria-label="功能导航">
+<nav class="rail" data-i18n-aria="nav.rail" aria-label="Navigation">
  <div class="brand">WiFiSync<small id="rb">Sony ZV-1</small></div>
- <button class="tab" data-v="photos" aria-current="page"><svg class="i"><use href="#i-ph"/></svg>相册</button>
- <button class="tab" data-v="mods"><svg class="i"><use href="#i-md"/></svg>插件</button>
- <button class="tab" data-v="status"><svg class="i"><use href="#i-st"/></svg>状态</button>
- <button class="lockbtn" id="rlock" type="button"><svg class="i"><use href="#i-lk"/></svg>锁定 / 退出登录</button>
- <div class="foot" id="rf">正在连接相机…</div>
+ <button class="tab" data-v="photos" aria-current="page"><svg class="i"><use href="#i-ph"/></svg><span data-i18n="nav.photos">Photos</span></button>
+ <button class="tab" data-v="mods"><svg class="i"><use href="#i-md"/></svg><span data-i18n="nav.mods">Mods</span></button>
+ <button class="tab" data-v="status"><svg class="i"><use href="#i-st"/></svg><span data-i18n="nav.status">Status</span></button>
+ <button class="lockbtn" id="rlock" type="button"><svg class="i"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
+ <div class="foot" id="rf" data-i18n="foot.connecting">Connecting to camera…</div>
 </nav>
 
 <div class="col">
 <header class="bar">
- <h1 id="vt">相册</h1>
- <button class="conn" id="conn" type="button" title="查看相机状态">连接中</button>
- <button class="ib mlock" id="mlock" type="button" aria-label="锁定 / 退出登录" title="锁定 / 退出登录"><svg class="i"><use href="#i-lk"/></svg></button>
- <button class="ib th" id="bth" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr">切换深浅色</span></button>
+ <h1 id="vt" data-i18n="nav.photos">Photos</h1>
+ <button class="conn" id="conn" type="button" data-i18n-title="conn.title" title="View camera status">Connecting</button>
+ <button class="ib mlock" id="mlock" type="button" data-i18n-aria="nav.lock" data-i18n-title="nav.lock" aria-label="Lock / Sign Out" title="Lock / Sign Out"><svg class="i"><use href="#i-lk"/></svg></button>
+ <button class="langbtn" id="blang" type="button" aria-label="切换到中文" title="切换到中文">中文</button>
+ <button class="ib th" id="bth" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
 </header>
 
 <main>
 <section id="v-photos">
  <div class="tools">
   <div class="tools-g tools-f">
-   <div class="seg" id="flt" role="group" aria-label="文件类型">
-    <button data-f="" aria-pressed="true">全部</button><button data-f="JPG" aria-pressed="false">JPG</button><button data-f="ARW" aria-pressed="false">RAW</button><button data-f="MP4" aria-pressed="false">视频</button>
+   <div class="seg" id="flt" role="group" data-i18n-aria="photos.filterAria" aria-label="File type">
+    <button data-f="" aria-pressed="true" data-i18n="photos.fltAll">All</button><button data-f="JPG" aria-pressed="false">JPG</button><button data-f="ARW" aria-pressed="false">RAW</button><button data-f="MP4" aria-pressed="false" data-i18n="photos.fltVid">Video</button>
    </div>
    <span class="muted" id="pcount"></span>
   </div>
   <div class="tools-g tools-a">
-   <button class="savbtn" id="bsave" type="button" aria-label="设置保存方式"><svg class="i"><use href="#i-fd"/></svg><span>保存</span><b id="savlb">默认下载</b></button>
-   <button class="ib" id="prel" type="button" aria-label="重新读取存储卡"><svg class="i"><use href="#i-re"/></svg></button>
-   <button class="btn" id="bsel" type="button" aria-pressed="false">选择</button>
+   <button class="savbtn" id="bsave" type="button" data-i18n-aria="save.btnAria" aria-label="Save options"><svg class="i"><use href="#i-fd"/></svg><span data-i18n="save.btnPrefix">Save</span><b id="savlb">Downloads</b></button>
+   <button class="ib" id="prel" type="button" data-i18n-aria="photos.reloadAria" aria-label="Reload memory card"><svg class="i"><use href="#i-re"/></svg></button>
+   <button class="btn" id="bsel" type="button" aria-pressed="false" data-i18n="photos.select">Select</button>
   </div>
  </div>
  <div id="gwrap"></div>
@@ -363,28 +367,28 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <section id="v-mods" hidden>
  <div class="boot" id="boot" hidden>
   <svg class="i"><use href="#i-pw"/></svg>
-  <div><h2>插件变更需冷启动后生效</h2>
-   <ol><li>关闭相机电源，等待指示灯熄灭</li><li>取出电池约 10 秒以彻底断电</li><li>装回电池并开机，新插件随即加载</li></ol></div>
-  <button class="ib x" id="bootx" type="button" aria-label="收起提示"><svg class="i"><use href="#i-x"/></svg></button>
+  <div><h2 data-i18n="mods.bootTitle">Cold reboot required for mod changes</h2>
+   <ol><li data-i18n="mods.bootStep1">Turn off the camera and wait for the LED to turn off</li><li data-i18n="mods.bootStep2">Remove the battery for ~10 seconds to power off completely</li><li data-i18n="mods.bootStep3">Reinsert the battery and power on to load the updated mods</li></ol></div>
+  <button class="ib x" id="bootx" type="button" data-i18n-aria="mods.bootClose" aria-label="Dismiss notice"><svg class="i"><use href="#i-x"/></svg></button>
  </div>
  <div class="two">
   <div class="panel">
-   <div class="hdrow"><div class="t"><h2>已安装插件</h2><div class="muted" id="mdir">等待读取</div></div>
-   <button class="ib" id="mrel" type="button" aria-label="刷新插件列表"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <div class="hdrow"><div class="t"><h2 data-i18n="mods.installedTitle">Installed Mods</h2><div class="muted" id="mdir" data-i18n="mods.waiting">Waiting…</div></div>
+   <button class="ib" id="mrel" type="button" data-i18n-aria="mods.refreshAria" aria-label="Refresh mods"><svg class="i"><use href="#i-re"/></svg></button></div>
    <ul class="mods" id="mlist"></ul>
-   <p class="empty" id="mem" hidden style="padding:32px 0">存储卡上还没有插件。</p>
+   <p class="empty" id="mem" hidden style="padding:32px 0" data-i18n="mods.empty">No mods installed on the memory card.</p>
   </div>
   <div class="panel">
-   <h2>安装插件</h2>
-   <div class="muted">浏览器先计算 SHA-256，相机收到后再次校验，一致后写入。</div>
-   <label class="drop" id="drop"><svg class="i"><use href="#i-up"/></svg><b>选择或拖入 .mod 文件</b><span style="font-size:12.5px">68 B 至 512 KiB，须为 SMOD v2 格式</span>
+   <h2 data-i18n="mods.installTitle">Install Mod</h2>
+   <div class="muted" data-i18n="mods.installDesc">The browser computes SHA-256 first; the camera verifies it before writing.</div>
+   <label class="drop" id="drop"><svg class="i"><use href="#i-up"/></svg><b data-i18n="mods.dropTitle">Choose or drop a .mod file</b><span style="font-size:12.5px" data-i18n="mods.dropSub">68 B to 512 KiB, SMOD v2 format</span>
     <input type="file" id="mfile" accept=".mod" class="sr"></label>
    <div id="mpick" hidden>
-    <div class="fld"><label for="mname">安装文件名</label><input type="text" id="mname" autocomplete="off" spellcheck="false"></div>
+    <div class="fld"><label for="mname" data-i18n="mods.filenameLabel">Filename</label><input type="text" id="mname" autocomplete="off" spellcheck="false"></div>
     <ul class="chk" id="mchk"></ul>
-    <div class="fld"><label>SHA-256（本机计算）</label><div class="hash" id="mhash">计算中…</div></div>
+    <div class="fld"><label data-i18n="mods.shaLabel">SHA-256 (local)</label><div class="hash" id="mhash" data-i18n="mods.computing">Computing…</div></div>
     <div class="prog" id="mprog" hidden><i></i></div>
-    <div class="acts"><button class="btn" id="mcan" type="button">取消</button><button class="btn pri" id="mup" type="button" disabled><svg class="i"><use href="#i-up"/></svg>上传并校验</button></div>
+    <div class="acts"><button class="btn" id="mcan" type="button" data-i18n="common.cancel">Cancel</button><button class="btn pri" id="mup" type="button" disabled><svg class="i"><use href="#i-up"/></svg><span data-i18n="mods.uploadBtn">Upload &amp; Verify</span></button></div>
    </div>
   </div>
  </div>
@@ -393,35 +397,42 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <section id="v-status" hidden>
  <div class="two">
   <div class="panel">
-   <div class="hdrow"><div class="t"><h2>相机信息</h2><div class="muted" id="stsub">正在连接…</div></div>
-   <button class="ib" id="strel" type="button" aria-label="刷新状态"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <div class="hdrow"><div class="t"><h2 data-i18n="status.camTitle">Camera Info</h2><div class="muted" id="stsub" data-i18n="status.connecting">Connecting…</div></div>
+   <button class="ib" id="strel" type="button" data-i18n-aria="status.refreshAria" aria-label="Refresh status"><svg class="i"><use href="#i-re"/></svg></button></div>
    <dl class="kv" id="inkv"></dl>
   </div>
   <div>
    <div class="panel">
-    <h2>外观</h2>
-    <div class="muted">切换页面浅色、深色或跟随系统外观。</div>
-    <div class="seg" id="thseg" role="group" aria-label="外观主题" style="margin-top:14px">
-     <button data-t="light dark" aria-pressed="true">跟随系统</button><button data-t="light" aria-pressed="false">浅色</button><button data-t="dark" aria-pressed="false">深色</button>
+    <h2 data-i18n="status.appearTitle">Appearance</h2>
+    <div class="muted" data-i18n="status.appearDesc">Choose light, dark, or match your system appearance.</div>
+    <div class="seg" id="thseg" role="group" data-i18n-aria="status.themeAria" aria-label="Appearance theme" style="margin-top:14px">
+     <button data-t="light dark" aria-pressed="true" data-i18n="theme.sys">System</button><button data-t="light" aria-pressed="false" data-i18n="theme.light">Light</button><button data-t="dark" aria-pressed="false" data-i18n="theme.dark">Dark</button>
     </div>
    </div>
    <div class="panel">
-    <h2>访问安全</h2>
-    <div class="muted">锁定后需重新输入密码才可访问相册与插件管理。忘记密码请在相机插件菜单选择 Reset Password。</div>
+    <h2 data-i18n="status.langTitle">Language</h2>
+    <div class="muted" data-i18n="status.langDesc">Switch interface language. Defaults to your browser language.</div>
+    <div class="seg" id="langseg" role="group" data-i18n-aria="status.langAria" aria-label="Interface language" style="margin-top:14px">
+     <button data-l="en" aria-pressed="true">English</button><button data-l="zh" aria-pressed="false">中文</button>
+    </div>
+   </div>
+   <div class="panel">
+    <h2 data-i18n="status.secTitle">Access Security</h2>
+    <div class="muted" data-i18n="status.secDesc">Locking requires your password to access Photos and Mods. If forgotten, select Reset Password in the camera's Mods menu.</div>
     <div class="acts" style="justify-content:flex-start;margin-top:14px">
-     <button class="btn" id="slock" type="button"><svg class="i"><use href="#i-lk"/></svg>锁定 / 退出登录</button>
+     <button class="btn" id="slock" type="button"><svg class="i"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
     </div>
    </div>
    <div class="panel">
     <details class="logd" id="logd">
      <summary>
-      <div class="t" style="flex:1;min-width:0"><h2>诊断日志</h2><div class="muted">展开查看相机最近运行日志</div></div>
+      <div class="t" style="flex:1;min-width:0"><h2 data-i18n="status.logTitle">Diagnostic Log</h2><div class="muted" data-i18n="status.logDesc">Expand to view recent camera logs</div></div>
       <svg class="i chev"><use href="#i-r"/></svg>
      </summary>
      <div style="display:flex;justify-content:flex-end;margin-top:12px">
-      <button class="btn" id="blog" type="button"><svg class="i"><use href="#i-re"/></svg>刷新日志</button>
+      <button class="btn" id="blog" type="button"><svg class="i"><use href="#i-re"/></svg><span data-i18n="status.logRefresh">Refresh Log</span></button>
      </div>
-     <pre class="log" id="logp">点击展开自动读取…</pre>
+     <pre class="log" id="logp">Expand to load logs…</pre>
     </details>
    </div>
   </div>
@@ -432,50 +443,50 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 
 <div class="dock">
  <div class="xf" id="xf" hidden>
-  <div class="r"><span class="t"><b id="xt"></b> <span class="muted" id="xn"></span></span><span class="muted" id="xs"></span><button class="btn" id="xc" type="button">取消</button></div>
+  <div class="r"><span class="t"><b id="xt"></b> <span class="muted" id="xn"></span></span><span class="muted" id="xs"></span><button class="btn" id="xc" type="button" data-i18n="common.cancel">Cancel</button></div>
   <div class="prog"><i id="xb"></i></div>
-  <div class="acts" id="xsh" hidden><button class="btn pri" id="xshgo" type="button">打开系统分享</button><button class="btn" id="xshdl" type="button">改为逐个下载</button></div>
+  <div class="acts" id="xsh" hidden><button class="btn pri" id="xshgo" type="button" data-i18n="xfer.openShare">Open Share Sheet</button><button class="btn" id="xshdl" type="button" data-i18n="xfer.dlIndiv">Download Individually</button></div>
  </div>
  <div class="selbar" id="sbar" hidden>
-  <div class="c"><b id="sc">已选 0 个</b><span class="muted" id="ss"></span></div>
-  <button class="btn" id="sall" type="button">全选</button>
-  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg>保存原图</button>
-  <button class="ib" id="sx" type="button" aria-label="取消选择"><svg class="i"><use href="#i-x"/></svg></button>
+  <div class="c"><b id="sc">0 selected</b><span class="muted" id="ss"></span></div>
+  <button class="btn" id="sall" type="button" data-i18n="photos.selectAll">Select All</button>
+  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg><span data-i18n="photos.saveOrig">Download</span></button>
+  <button class="ib" id="sx" type="button" data-i18n-aria="photos.clearSel" aria-label="Clear selection"><svg class="i"><use href="#i-x"/></svg></button>
  </div>
 </div>
 
 <dialog id="lb" closedby="any" aria-labelledby="lbn">
- <div class="lt"><div class="n" id="lbn"></div><button class="ib" id="lbx" type="button" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="lt"><div class="n" id="lbn"></div><button class="ib" id="lbx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="st" id="lbs"><img id="lbi" alt=""><video id="lbv" controls playsinline preload="metadata" hidden></video>
-  <button class="vplay" id="lbplay" type="button" hidden aria-label="播放视频"><svg class="i"><use href="#i-play"/></svg><span>点击播放视频</span></button>
+  <button class="vplay" id="lbplay" type="button" hidden data-i18n-aria="lb.playAria" aria-label="Play video"><svg class="i"><use href="#i-play"/></svg><span data-i18n="lb.playBtn">Tap to play video</span></button>
   <span class="spin" id="lbsp"></span>
-  <button class="nv p" id="lbp" type="button" aria-label="上一张"><svg class="i"><use href="#i-l"/></svg></button>
-  <button class="nv x" id="lbq" type="button" aria-label="下一张"><svg class="i"><use href="#i-r"/></svg></button></div>
+  <button class="nv p" id="lbp" type="button" data-i18n-aria="lb.prev" aria-label="Previous"><svg class="i"><use href="#i-l"/></svg></button>
+  <button class="nv x" id="lbq" type="button" data-i18n-aria="lb.next" aria-label="Next"><svg class="i"><use href="#i-r"/></svg></button></div>
  <div class="lbt"><div class="meta" id="lbm"></div>
-  <button class="btn" id="lbo" type="button">查看原图</button>
-  <button class="btn" id="lbk" type="button" aria-pressed="false">选择</button>
-  <button class="btn pri" id="lbd" type="button"><svg class="i"><use href="#i-dl"/></svg>保存</button></div>
+  <button class="btn" id="lbo" type="button" data-i18n="lb.viewOrig">View Original</button>
+  <button class="btn" id="lbk" type="button" aria-pressed="false" data-i18n="photos.select">Select</button>
+  <button class="btn pri" id="lbd" type="button"><svg class="i"><use href="#i-dl"/></svg><span data-i18n="lb.save">Save</span></button></div>
 </dialog>
 
 <dialog id="savedlg" closedby="any" aria-labelledby="svh">
- <div class="dh"><h1 id="svh">保存方式</h1><button class="ib" id="svx" type="button" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="dh"><h1 id="svh" data-i18n="save.title">Save Method</h1><button class="ib" id="svx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="db">
-  <div class="opts" role="radiogroup" aria-label="照片保存方式">
+  <div class="opts" role="radiogroup" data-i18n-aria="save.groupAria" aria-label="Photo save method">
    <button class="opt" id="op-dl" data-m="download" role="radio" aria-checked="true" type="button">
-    <span class="rd"></span><span class="tx"><b>浏览器逐个下载</b><small>存至浏览器默认下载目录，所有设备可用。</small></span>
+    <span class="rd"></span><span class="tx"><b data-i18n="save.dlTitle">Browser Downloads</b><small data-i18n="save.dlDesc">Save to your browser's default Downloads folder. Works on all devices.</small></span>
    </button>
    <button class="opt" id="op-dir" data-m="dir" role="radio" aria-checked="false" type="button">
-    <span class="rd"></span><span class="tx"><b>写入指定文件夹</b><small id="op-dir-d">选择本地目录后直接写入，批量导出无反复弹窗。</small></span>
+    <span class="rd"></span><span class="tx"><b data-i18n="save.dirTitle">Save to Folder</b><small id="op-dir-d" data-i18n="save.dirDesc">Write files directly to a local folder without repeated prompts.</small></span>
    </button>
    <button class="opt" id="op-sh" data-m="share" role="radio" aria-checked="false" type="button">
-    <span class="rd"></span><span class="tx"><b>系统分享面板</b><small id="op-sh-d">下载后唤起系统分享，可直接存至相册或隔空投送。</small></span>
+    <span class="rd"></span><span class="tx"><b data-i18n="save.shTitle">System Share Sheet</b><small id="op-sh-d" data-i18n="save.shDesc">Open the system share sheet after download to save to Photos or AirDrop.</small></span>
    </button>
   </div>
   <div class="dirbar" id="dirbar" hidden>
    <span id="dirname"></span>
-   <button class="btn" id="dirpick" type="button">更换文件夹</button>
+   <button class="btn" id="dirpick" type="button" data-i18n="save.changeDir">Change Folder</button>
   </div>
-  <p class="note">在 iPhone 或 iPad 上，也可点开照片后选择「查看原图」，再长按图片点「存储到照片」。</p>
+  <p class="note" data-i18n="save.iosNote">On iPhone or iPad, you can also open a photo, tap "View Original", then long-press the image to save to Photos.</p>
  </div>
 </dialog>
 
@@ -483,27 +494,30 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
  <form method="dialog" class="db" style="padding-top:20px">
   <h1 id="cfh" style="font-size:16px;font-weight:600;margin:0 0 6px"></h1>
   <p id="cfp" class="muted" style="margin:0;font-size:13.5px;line-height:1.6"></p>
-  <div class="acts"><button class="btn" value="" autofocus>取消</button><button class="btn pri" id="cfo" value="ok"></button></div>
+  <div class="acts"><button class="btn" value="" autofocus data-i18n="common.cancel">Cancel</button><button class="btn pri" id="cfo" value="ok"></button></div>
  </form>
 </dialog>
 
 <div id="auth" hidden>
- <button class="ib th ath" id="ath" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr">切换深浅色</span></button>
+ <div class="ath-bar">
+  <button class="langbtn" id="alang" type="button" aria-label="切换到中文" title="切换到中文">中文</button>
+  <button class="ib th" id="ath" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
+ </div>
  <form class="acard" id="aform" novalidate>
   <div class="abrand">
    <span class="aic"><svg class="i"><use href="#i-lk"/></svg></span>
-   <div><b>WiFiSync</b><small>Sony ZV-1 · 局域网访问保护</small></div>
+   <div><b>WiFiSync</b><small data-i18n="auth.brandSub">Sony ZV-1 · Local Access Protection</small></div>
   </div>
-  <h2 id="atitle">正在验证…</h2>
-  <p class="asub" id="asub">正在连接相机检查访问状态。</p>
+  <h2 id="atitle">Checking access…</h2>
+  <p class="asub" id="asub">Connecting to camera to check access status.</p>
   <div id="afields" hidden>
-   <div class="fld"><label for="apw" id="apwl">访问密码</label><div class="pww"><input type="password" id="apw" autocomplete="current-password" minlength="4" maxlength="64" aria-describedby="aerr" required><button class="pwt" id="apwt" type="button" data-pw="apw" aria-pressed="false" aria-label="显示密码"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
-   <div class="fld" id="acfw" hidden><label for="acf">确认密码</label><div class="pww"><input type="password" id="acf" autocomplete="new-password" minlength="4" maxlength="64" aria-describedby="aerr"><button class="pwt" id="acft" type="button" data-pw="acf" aria-pressed="false" aria-label="显示密码"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
+   <div class="fld"><label for="apw" id="apwl">Access Password</label><div class="pww"><input type="password" id="apw" autocomplete="current-password" minlength="4" maxlength="64" aria-describedby="aerr" required><button class="pwt" id="apwt" type="button" data-pw="apw" aria-pressed="false" aria-label="Show password"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
+   <div class="fld" id="acfw" hidden><label for="acf" data-i18n="auth.confirmLabel">Confirm Password</label><div class="pww"><input type="password" id="acf" autocomplete="new-password" minlength="4" maxlength="64" aria-describedby="aerr"><button class="pwt" id="acft" type="button" data-pw="acf" aria-pressed="false" aria-label="Show password"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
    <div class="aerr" id="aerr" role="alert"></div>
-   <button class="btn pri" id="asubbtn" type="submit">解锁</button>
+   <button class="btn pri" id="asubbtn" type="submit">Unlock</button>
   </div>
-  <button class="btn pri aretry" id="aretry" type="button" hidden><svg class="i"><use href="#i-re"/></svg><span>立即重试</span></button>
-  <p class="ahint" id="ahint" hidden>忘记密码？请在相机 Mod 菜单 → WiFiSync ZV-1 → Web Password 中选择 Reset Password。</p>
+  <button class="btn pri aretry" id="aretry" type="button" hidden><svg class="i"><use href="#i-re"/></svg><span>Retry Now</span></button>
+  <p class="ahint" id="ahint" hidden data-i18n="auth.hint">Forgot your password? On the camera, go to Mods → WiFiSync ZV-1 → Web Password → Reset Password.</p>
  </form>
 </div>
 
@@ -511,7 +525,10 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 
 <script>
 "use strict";
-const $=s=>document.getElementById(s),ls=localStorage;
+const $=s=>document.getElementById(s);
+function lsGet(k){try{return window.localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{window.localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{window.localStorage.removeItem(k)}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const fmtB=n=>{n=+n||0;if(n<1024)return n+" B";const u=["KB","MB","GB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<2);return n.toFixed(n<10?1:0)+" "+u[i]};
@@ -519,13 +536,510 @@ const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=
 const ico=id=>`<svg class="i"><use href="#i-${id}"/></svg>`;
 const mimeOf=n=>/\.jpe?g$/i.test(n)?"image/jpeg":/\.mp4$/i.test(n)?"video/mp4":"application/octet-stream";
 
+/* ---------- i18n (en / zh, auto-detect with en fallback, manual toggle) ---------- */
+const I18N={
+ en:{
+  "nav.rail":"Navigation",
+  "nav.photos":"Photos",
+  "nav.mods":"Mods",
+  "nav.status":"Status",
+  "nav.lock":"Lock / Sign Out",
+  "common.cancel":"Cancel",
+  "common.close":"Close",
+  "conn.connecting":"Connecting",
+  "conn.offline":"Offline",
+  "conn.title":"View camera status",
+  "foot.connecting":"Connecting to camera…",
+  "foot.offline":"Unable to reach camera. Check camera Wi-Fi.",
+  "foot.sent1":"1 file sent",
+  "foot.sentN":"{n} files sent",
+  "theme.toggle":"Toggle theme",
+  "theme.toLight":"Switch to light mode",
+  "theme.toDark":"Switch to dark mode",
+  "theme.titleAuto":"Theme: System",
+  "theme.titleManual":"Theme: Manual",
+  "theme.toastAuto":"Theme set to follow system",
+  "theme.toastDark":"Switched to dark mode",
+  "theme.toastLight":"Switched to light mode",
+  "theme.sys":"System",
+  "theme.light":"Light",
+  "theme.dark":"Dark",
+  "lang.btn":"中文",
+  "lang.switchAria":"切换到中文",
+  "lang.toast":"Switched to English",
+  "photos.filterAria":"File type",
+  "photos.fltAll":"All",
+  "photos.fltVid":"Video",
+  "photos.reloadAria":"Reload memory card",
+  "photos.select":"Select",
+  "photos.done":"Done",
+  "photos.selected":"Selected",
+  "photos.selectAll":"Select All",
+  "photos.deselectAll":"Deselect All",
+  "photos.saveOrig":"Download",
+  "photos.clearSel":"Clear selection",
+  "photos.selCount":"{n} selected",
+  "photos.selHint":"Tap items to select",
+  "photos.dateUnknown":"Unknown date",
+  "photos.item1":"1 item",
+  "photos.itemN":"{n} items",
+  "photos.photo1":"1 photo",
+  "photos.photoN":"{n} photos",
+  "photos.vid1":"1 video",
+  "photos.vidN":"{n} videos",
+  "photos.reading":"Reading memory card…",
+  "photos.loaded":"{msg} ({n} loaded)",
+  "photos.errUnavail":"Memory card directory unavailable.",
+  "photos.errBusy":"Camera is busy, retrying…",
+  "photos.errRetry":"Read interrupted, retrying…",
+  "photos.empty":"No photos on the memory card yet.",
+  "photos.emptyFilter":"No files of this type.",
+  "photos.protected":"Protected",
+  "photos.selectItem":"Select {name}",
+  "lb.playAria":"Play video",
+  "lb.playBtn":"Tap to play video",
+  "lb.prev":"Previous",
+  "lb.next":"Next",
+  "lb.viewOrig":"View Original",
+  "lb.save":"Save",
+  "lb.kindVid":"MP4 Video",
+  "lb.origTip":" · Original (long-press to save)",
+  "save.btnAria":"Save options",
+  "save.btnPrefix":"Save",
+  "save.lbDl":"Downloads",
+  "save.lbShare":"Share",
+  "save.title":"Save Method",
+  "save.groupAria":"Photo save method",
+  "save.dlTitle":"Browser Downloads",
+  "save.dlDesc":"Save to your browser's default Downloads folder. Works on all devices.",
+  "save.dirTitle":"Save to Folder",
+  "save.dirDesc":"Write files directly to a local folder without repeated prompts.",
+  "save.dirCur":"Current folder: {name}",
+  "save.dirUnsup":"Not supported in this browser or over plain HTTP LAN.",
+  "save.shTitle":"System Share Sheet",
+  "save.shDesc":"Open the system share sheet after download to save to Photos or AirDrop.",
+  "save.shUnsup":"File sharing is not supported in this browser or over plain HTTP LAN.",
+  "save.changeDir":"Change Folder",
+  "save.iosNote":"On iPhone or iPad, you can also open a photo, tap \"View Original\", then long-press the image to save to Photos.",
+  "save.toastDirUnsup":"Folder picker is not supported here",
+  "save.toastDirSet":"Save folder set to: {name}",
+  "save.toastDirSec":"Local folder access requires a secure (HTTPS) connection",
+  "save.toastDirFail":"Failed to pick folder: {msg}",
+  "save.toastDl":"Save method: Browser Downloads",
+  "save.toastShare":"Save method: System Share Sheet",
+  "xfer.busy":"An export is already in progress",
+  "xfer.reading":"Downloading {i}/{n}",
+  "xfer.cancelled":"Cancelled",
+  "xfer.openShare":"Open Share Sheet",
+  "xfer.dlIndiv":"Download Individually",
+  "xfer.shared1":"Shared 1 file",
+  "xfer.sharedN":"Shared {n} files",
+  "xfer.shareCancel":"Share cancelled",
+  "xfer.ready1":"1 file ready",
+  "xfer.readyN":"{n} files ready",
+  "xfer.readyHint":"Tap below to open the share sheet",
+  "xfer.shareUnsup":"Sharing not supported for these files; downloading instead",
+  "xfer.shareBtnUnsup":"Cannot share these files; downloading instead",
+  "xfer.shareFail":"Share failed: {msg}",
+  "xfer.dirFall":"Folder write permission unavailable; downloading instead",
+  "xfer.doneFail":"{ok} saved, {bad} failed",
+  "xfer.doneDir":"Saved {ok} to {dir}",
+  "xfer.done1":"Saved 1 file",
+  "xfer.doneN":"Saved {n} files",
+  "mods.bootTitle":"Cold reboot required for mod changes",
+  "mods.bootStep1":"Turn off the camera and wait for the LED to turn off",
+  "mods.bootStep2":"Remove the battery for ~10 seconds to power off completely",
+  "mods.bootStep3":"Reinsert the battery and power on to load the updated mods",
+  "mods.bootClose":"Dismiss notice",
+  "mods.installedTitle":"Installed Mods",
+  "mods.waiting":"Waiting…",
+  "mods.loading":"Loading…",
+  "mods.refreshAria":"Refresh mods",
+  "mods.empty":"No mods installed on the memory card.",
+  "mods.countDir1":"{dir} · 1 mod",
+  "mods.countDirN":"{dir} · {n} mods",
+  "mods.count1":"1 mod",
+  "mods.countN":"{n} mods",
+  "mods.loadFail":"Load failed: {msg}",
+  "mods.delBtn":"Delete",
+  "mods.delAria":"Delete {name}",
+  "mods.delTitle":"Delete {name}?",
+  "mods.delBody":"The file will be removed from the memory card. Active mods stop after the next cold reboot.",
+  "mods.delToast":"Deleted {name}",
+  "mods.delFail":"Delete failed: {msg}",
+  "mods.installTitle":"Install Mod",
+  "mods.installDesc":"The browser computes SHA-256 first; the camera verifies it before writing.",
+  "mods.dropTitle":"Choose or drop a .mod file",
+  "mods.dropSub":"68 B to 512 KiB, SMOD v2 format",
+  "mods.filenameLabel":"Filename",
+  "mods.shaLabel":"SHA-256 (local)",
+  "mods.computing":"Computing…",
+  "mods.tooLarge":"File too large; skipped",
+  "mods.uploadBtn":"Upload & Verify",
+  "mods.chkSizeOk":"Size {size}",
+  "mods.chkSizeBad":"Size {size} (must be 68 B to 512 KiB)",
+  "mods.chkMagicOk":"Valid SMOD v2 header",
+  "mods.chkMagicBad":"Not an SMOD v2 file",
+  "mods.chkNameOk":"Valid filename",
+  "mods.chkNameBad":"Letters, numbers, dots, underscores, and hyphens only, ending in .mod",
+  "mods.chkDup":"Will overwrite existing mod on camera",
+  "mods.ovTitle":"Overwrite {name}?",
+  "mods.ovBody":"A mod with this name already exists on the camera and will be replaced.",
+  "mods.ovBtn":"Overwrite",
+  "mods.upOk":"Camera verified SHA-256; wrote {name}",
+  "mods.upBad":"Camera SHA-256 mismatch; please re-upload",
+  "mods.upToastOk":"Mod installed; takes effect after cold reboot",
+  "mods.upToastBad":"Checksum mismatch",
+  "mods.upFail":"Upload failed: HTTP {code}",
+  "mods.upNetErr":"Upload interrupted; check camera connection",
+  "mods.err.bad_sha256":"Invalid SHA-256 format",
+  "mods.err.sha256_mismatch":"Camera checksum mismatch; not written",
+  "mods.err.mod_too_large":"File exceeds 512 KiB",
+  "mods.err.mod_too_small":"File is smaller than 68 B",
+  "mods.err.bad_smod_magic":"Not an SMOD v2 mod file",
+  "mods.err.mods_unsupported":"Mod management not supported on this firmware",
+  "mods.err.upload_timeout":"Upload timed out; move closer and retry",
+  "mods.err.bad_mod_name":"Invalid filename",
+  "mods.err.bad_name":"Invalid filename",
+  "mods.err.bad_length":"Invalid file length",
+  "mods.err.not_found":"Mod not found",
+  "mods.err.truncated":"Transfer interrupted; incomplete file",
+  "status.camTitle":"Camera Info",
+  "status.connecting":"Connecting…",
+  "status.disconnected":"Disconnected",
+  "status.refreshAria":"Refresh status",
+  "status.net":"Camera Native Wi-Fi",
+  "status.kStatus":"Status",
+  "status.kModel":"Model",
+  "status.kFw":"Firmware",
+  "status.kConn":"Connection",
+  "status.kIp":"IP Address",
+  "status.kUptime":"Uptime",
+  "status.kFiles":"Originals Sent",
+  "status.kPrev":"Previews Sent",
+  "status.kErr":"Errors",
+  "status.kBuild":"Build",
+  "status.uptHm":"{h}h {m}m",
+  "status.uptMs":"{m}m {s}s",
+  "status.appearTitle":"Appearance",
+  "status.appearDesc":"Choose light, dark, or match your system appearance.",
+  "status.themeAria":"Appearance theme",
+  "status.langTitle":"Language",
+  "status.langDesc":"Switch interface language. Defaults to your browser language.",
+  "status.langAria":"Interface language",
+  "status.secTitle":"Access Security",
+  "status.secDesc":"Locking requires your password to access Photos and Mods. If forgotten, select Reset Password in the camera's Mods menu.",
+  "status.logTitle":"Diagnostic Log",
+  "status.logDesc":"Expand to view recent camera logs",
+  "status.logRefresh":"Refresh Log",
+  "status.logIdle":"Expand to load logs…",
+  "status.logLoading":"Loading…",
+  "status.logEmpty":"(Log is empty)",
+  "status.logFail":"Failed to load: {msg}",
+  "auth.brandSub":"Sony ZV-1 · Local Access Protection",
+  "auth.checkingTitle":"Checking access…",
+  "auth.checkingSub":"Connecting to camera to check access status.",
+  "auth.offlineTitle":"Connecting to camera…",
+  "auth.offlineSub":"Unable to check access status. Confirm you are connected to the camera Wi-Fi.",
+  "auth.setupTitle":"Set Access Password",
+  "auth.setupSub":"Set a 4–64 character password to protect your photos and mods on the local network.",
+  "auth.newPw":"New Password",
+  "auth.confirmLabel":"Confirm Password",
+  "auth.setupBtn":"Set Password & Continue",
+  "auth.loginTitle":"Enter Password to Unlock",
+  "auth.loginSub":"Enter your access password to browse and export media.",
+  "auth.pwLabel":"Access Password",
+  "auth.loginBtn":"Unlock",
+  "auth.showPw":"Show password",
+  "auth.hidePw":"Hide password",
+  "auth.retryBtn":"Retry Now",
+  "auth.retryingBtn":"Retrying…",
+  "auth.hint":"Forgot your password? On the camera, go to Mods → WiFiSync ZV-1 → Web Password → Reset Password.",
+  "auth.toastSet":"Password set",
+  "auth.toastLocked":"Locked",
+  "auth.errMin":"Password must be at least 4 characters",
+  "auth.errMax":"Password must be at most 64 characters",
+  "auth.errMismatch":"Passwords do not match",
+  "auth.errWeak":"Password must be 4 to 64 characters",
+  "auth.errAlready":"Password already set; please sign in",
+  "auth.errSetup":"Setup failed: {msg}",
+  "auth.errEmpty":"Please enter your password",
+  "auth.errLock":"Too many attempts. Try again in {sec}s",
+  "auth.errRem1":"Incorrect password (1 attempt left)",
+  "auth.errRemN":"Incorrect password ({n} attempts left)",
+  "auth.errWrong":"Incorrect password, please try again",
+  "auth.errLogin":"Sign-in failed: {msg}"
+ },
+ zh:{
+  "nav.rail":"功能导航",
+  "nav.photos":"相册",
+  "nav.mods":"插件",
+  "nav.status":"状态",
+  "nav.lock":"锁定 / 退出登录",
+  "common.cancel":"取消",
+  "common.close":"关闭",
+  "conn.connecting":"连接中",
+  "conn.offline":"未连接",
+  "conn.title":"查看相机状态",
+  "foot.connecting":"正在连接相机…",
+  "foot.offline":"无法连接相机，请确认已连入相机 Wi-Fi。",
+  "foot.sent1":"已传 1 个文件",
+  "foot.sentN":"已传 {n} 个文件",
+  "theme.toggle":"切换深浅色",
+  "theme.toLight":"切换到浅色",
+  "theme.toDark":"切换到深色",
+  "theme.titleAuto":"外观：跟随系统",
+  "theme.titleManual":"外观：手动",
+  "theme.toastAuto":"已恢复跟随系统外观",
+  "theme.toastDark":"已切换为深色",
+  "theme.toastLight":"已切换为浅色",
+  "theme.sys":"跟随系统",
+  "theme.light":"浅色",
+  "theme.dark":"深色",
+  "lang.btn":"EN",
+  "lang.switchAria":"Switch to English",
+  "lang.toast":"已切换为中文",
+  "photos.filterAria":"文件类型",
+  "photos.fltAll":"全部",
+  "photos.fltVid":"视频",
+  "photos.reloadAria":"重新读取存储卡",
+  "photos.select":"选择",
+  "photos.done":"完成",
+  "photos.selected":"已选",
+  "photos.selectAll":"全选",
+  "photos.deselectAll":"全不选",
+  "photos.saveOrig":"保存原图",
+  "photos.clearSel":"取消选择",
+  "photos.selCount":"已选 {n} 张",
+  "photos.selHint":"点按照片即可选择",
+  "photos.dateUnknown":"日期未知",
+  "photos.item1":"1 项",
+  "photos.itemN":"{n} 项",
+  "photos.photo1":"1 张",
+  "photos.photoN":"{n} 张",
+  "photos.vid1":"视频 1",
+  "photos.vidN":"视频 {n}",
+  "photos.reading":"正在读取存储卡…",
+  "photos.loaded":"{msg}（已读取 {n}）",
+  "photos.errUnavail":"相机未开放存储卡目录。",
+  "photos.errBusy":"相机正忙，稍后继续读取…",
+  "photos.errRetry":"读取中断，正在重试…",
+  "photos.empty":"存储卡里还没有照片。",
+  "photos.emptyFilter":"没有此类型的文件。",
+  "photos.protected":"已保护",
+  "photos.selectItem":"选择 {name}",
+  "lb.playAria":"播放视频",
+  "lb.playBtn":"点击播放视频",
+  "lb.prev":"上一张",
+  "lb.next":"下一张",
+  "lb.viewOrig":"查看原图",
+  "lb.save":"保存",
+  "lb.kindVid":"MP4 视频",
+  "lb.origTip":" · 原图（长按可存相册）",
+  "save.btnAria":"设置保存方式",
+  "save.btnPrefix":"保存",
+  "save.lbDl":"默认下载",
+  "save.lbShare":"系统分享",
+  "save.title":"保存方式",
+  "save.groupAria":"照片保存方式",
+  "save.dlTitle":"浏览器逐个下载",
+  "save.dlDesc":"存至浏览器默认下载目录，所有设备可用。",
+  "save.dirTitle":"写入指定文件夹",
+  "save.dirDesc":"选择本地目录后直接写入，批量导出无反复弹窗。",
+  "save.dirCur":"当前目录：{name}",
+  "save.dirUnsup":"当前浏览器或 HTTP 局域网连接不支持目录写入。",
+  "save.shTitle":"系统分享面板",
+  "save.shDesc":"下载后唤起系统分享，可直接存至相册或隔空投送。",
+  "save.shUnsup":"当前浏览器或 HTTP 局域网连接不支持文件分享。",
+  "save.changeDir":"更换文件夹",
+  "save.iosNote":"在 iPhone 或 iPad 上，也可点开照片后选择「查看原图」，再长按图片点「存储到照片」。",
+  "save.toastDirUnsup":"当前环境不支持指定文件夹",
+  "save.toastDirSet":"已设为写入目录：{name}",
+  "save.toastDirSec":"当前非安全连接，浏览器限制访问本地目录",
+  "save.toastDirFail":"选择文件夹失败：{msg}",
+  "save.toastDl":"已设为浏览器逐个下载",
+  "save.toastShare":"已设为系统分享面板",
+  "xfer.busy":"已有导出在进行",
+  "xfer.reading":"正在读取 {i}/{n}",
+  "xfer.cancelled":"已取消",
+  "xfer.openShare":"打开系统分享",
+  "xfer.dlIndiv":"改为逐个下载",
+  "xfer.shared1":"已分享 1 个文件",
+  "xfer.sharedN":"已分享 {n} 个文件",
+  "xfer.shareCancel":"已取消分享",
+  "xfer.ready1":"已就绪 1 个文件",
+  "xfer.readyN":"已就绪 {n} 个文件",
+  "xfer.readyHint":"点击下方按钮唤起系统分享",
+  "xfer.shareUnsup":"系统不支持分享此类型文件，已改为浏览器下载",
+  "xfer.shareBtnUnsup":"当前浏览器无法分享这些文件，已改为下载",
+  "xfer.shareFail":"分享失败：{msg}",
+  "xfer.dirFall":"目录写入权限不可用，已改用浏览器下载",
+  "xfer.doneFail":"完成 {ok} 个，失败 {bad} 个",
+  "xfer.doneDir":"已存入 {dir}（{ok} 个）",
+  "xfer.done1":"已保存 1 个文件",
+  "xfer.doneN":"已保存 {n} 个文件",
+  "mods.bootTitle":"插件变更需冷启动后生效",
+  "mods.bootStep1":"关闭相机电源，等待指示灯熄灭",
+  "mods.bootStep2":"取出电池约 10 秒以彻底断电",
+  "mods.bootStep3":"装回电池并开机，新插件随即加载",
+  "mods.bootClose":"收起提示",
+  "mods.installedTitle":"已安装插件",
+  "mods.waiting":"等待读取",
+  "mods.loading":"读取中…",
+  "mods.refreshAria":"刷新插件列表",
+  "mods.empty":"存储卡上还没有插件。",
+  "mods.countDir1":"{dir} · 1 个",
+  "mods.countDirN":"{dir} · {n} 个",
+  "mods.count1":"1 个插件",
+  "mods.countN":"{n} 个插件",
+  "mods.loadFail":"读取失败：{msg}",
+  "mods.delBtn":"删除",
+  "mods.delAria":"删除 {name}",
+  "mods.delTitle":"删除 {name}？",
+  "mods.delBody":"文件将从相机存储卡移除，已加载的插件在下次冷启动后停止运行。",
+  "mods.delToast":"已删除 {name}",
+  "mods.delFail":"删除失败：{msg}",
+  "mods.installTitle":"安装插件",
+  "mods.installDesc":"浏览器先计算 SHA-256，相机收到后再次校验，一致后写入。",
+  "mods.dropTitle":"选择或拖入 .mod 文件",
+  "mods.dropSub":"68 B 至 512 KiB，须为 SMOD v2 格式",
+  "mods.filenameLabel":"安装文件名",
+  "mods.shaLabel":"SHA-256（本机计算）",
+  "mods.computing":"计算中…",
+  "mods.tooLarge":"文件过大，未计算",
+  "mods.uploadBtn":"上传并校验",
+  "mods.chkSizeOk":"大小 {size}",
+  "mods.chkSizeBad":"大小 {size}（须为 68 B 至 512 KiB）",
+  "mods.chkMagicOk":"SMOD v2 文件头校验通过",
+  "mods.chkMagicBad":"文件头不是 SMOD v2",
+  "mods.chkNameOk":"文件名可用",
+  "mods.chkNameBad":"仅允许字母、数字、点、下划线和连字符，并以 .mod 结尾",
+  "mods.chkDup":"将覆盖相机上的同名插件",
+  "mods.ovTitle":"覆盖 {name}？",
+  "mods.ovBody":"相机上已有同名插件，上传后将替换原文件。",
+  "mods.ovBtn":"覆盖",
+  "mods.upOk":"相机校验一致，已写入 {name}",
+  "mods.upBad":"相机返回的校验值不一致，请重新上传",
+  "mods.upToastOk":"插件已安装，冷启动后生效",
+  "mods.upToastBad":"校验值不一致",
+  "mods.upFail":"上传失败：HTTP {code}",
+  "mods.upNetErr":"上传中断，请检查相机连接",
+  "mods.err.bad_sha256":"SHA-256 格式无效",
+  "mods.err.sha256_mismatch":"相机校验值与本机不一致，未写入",
+  "mods.err.mod_too_large":"文件超过 512 KiB",
+  "mods.err.mod_too_small":"文件小于 68 B",
+  "mods.err.bad_smod_magic":"不是 SMOD v2 插件文件",
+  "mods.err.mods_unsupported":"此固件不支持插件管理",
+  "mods.err.upload_timeout":"上传超时，请靠近相机后重试",
+  "mods.err.bad_mod_name":"文件名不合法",
+  "mods.err.bad_name":"文件名不合法",
+  "mods.err.bad_length":"文件长度无效",
+  "mods.err.not_found":"插件不存在",
+  "mods.err.truncated":"传输中断，文件不完整",
+  "status.camTitle":"相机信息",
+  "status.connecting":"正在连接…",
+  "status.disconnected":"连接已断开",
+  "status.refreshAria":"刷新状态",
+  "status.net":"相机原生 Wi-Fi",
+  "status.kStatus":"状态",
+  "status.kModel":"机型",
+  "status.kFw":"固件",
+  "status.kConn":"连接模式",
+  "status.kIp":"IP 地址",
+  "status.kUptime":"运行时长",
+  "status.kFiles":"已传原文件",
+  "status.kPrev":"已传预览",
+  "status.kErr":"错误计数",
+  "status.kBuild":"构建版本",
+  "status.uptHm":"{h} 小时 {m} 分",
+  "status.uptMs":"{m} 分 {s} 秒",
+  "status.appearTitle":"外观",
+  "status.appearDesc":"切换页面浅色、深色或跟随系统外观。",
+  "status.themeAria":"外观主题",
+  "status.langTitle":"语言",
+  "status.langDesc":"切换界面语言，默认根据浏览器语言自动选择。",
+  "status.langAria":"界面语言",
+  "status.secTitle":"访问安全",
+  "status.secDesc":"锁定后需重新输入密码才可访问相册与插件管理。忘记密码请在相机插件菜单选择 Reset Password。",
+  "status.logTitle":"诊断日志",
+  "status.logDesc":"展开查看相机最近运行日志",
+  "status.logRefresh":"刷新日志",
+  "status.logIdle":"点击展开自动读取…",
+  "status.logLoading":"读取中…",
+  "status.logEmpty":"（日志为空）",
+  "status.logFail":"读取失败：{msg}",
+  "auth.brandSub":"Sony ZV-1 · 局域网访问保护",
+  "auth.checkingTitle":"正在验证…",
+  "auth.checkingSub":"正在连接相机检查访问状态。",
+  "auth.offlineTitle":"正在连接相机…",
+  "auth.offlineSub":"无法检查访问状态，请确认已连入相机 Wi-Fi。",
+  "auth.setupTitle":"设置访问密码",
+  "auth.setupSub":"首次使用请设置 4 至 64 位密码，仅用于保护局域网相册与插件管理。",
+  "auth.newPw":"新密码",
+  "auth.confirmLabel":"确认密码",
+  "auth.setupBtn":"设置并进入",
+  "auth.loginTitle":"输入密码解锁",
+  "auth.loginSub":"请输入访问密码以浏览和导出存储卡照片。",
+  "auth.pwLabel":"访问密码",
+  "auth.loginBtn":"解锁",
+  "auth.showPw":"显示密码",
+  "auth.hidePw":"隐藏密码",
+  "auth.retryBtn":"立即重试",
+  "auth.retryingBtn":"正在重试…",
+  "auth.hint":"忘记密码？请在相机 Mod 菜单 → WiFiSync ZV-1 → Web Password 中选择 Reset Password。",
+  "auth.toastSet":"密码已设置",
+  "auth.toastLocked":"已锁定",
+  "auth.errMin":"密码至少需要 4 个字符",
+  "auth.errMax":"密码最多 64 个字符",
+  "auth.errMismatch":"两次输入的密码不一致",
+  "auth.errWeak":"密码长度须为 4 至 64 位",
+  "auth.errAlready":"密码已设置，请刷新登录",
+  "auth.errSetup":"设置失败：{msg}",
+  "auth.errEmpty":"请输入访问密码",
+  "auth.errLock":"尝试次数过多，请 {sec} 秒后重试",
+  "auth.errRem1":"密码错误（剩余 1 次机会）",
+  "auth.errRemN":"密码错误（剩余 {n} 次机会）",
+  "auth.errWrong":"密码错误，请重试",
+  "auth.errLogin":"登录失败：{msg}"
+ }
+};
+
+function detectLang(){
+ const saved=lsGet("ws.lang");
+ if(saved==="zh"||saved==="en")return saved;
+ const list=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:(navigator.language?[navigator.language]:[]);
+ for(const raw of list){
+  const s=String(raw||"").trim().toLowerCase();
+  if(!s)continue;
+  if(s==="zh"||s.startsWith("zh-")||s.startsWith("zh_"))return "zh";
+  if(s==="en"||s.startsWith("en-")||s.startsWith("en_"))return "en";
+ }
+ return "en";
+}
+let lang=detectLang();
+function t(key,vars){
+ let s=(I18N[lang]&&I18N[lang][key])??I18N.en[key]??key;
+ if(vars)for(const k in vars)s=s.replaceAll("{"+k+"}",vars[k]);
+ return s;
+}
+function tn(n,k1,kN,vars){return t(n===1?k1:kN,{n,...vars})}
+function modErrText(code){return code&&I18N[lang]["mods.err."+code]||""}
+
+let dayFmt,dayFmtYr;
+function rebuildDateFmt(){
+ const loc=lang==="zh"?"zh-CN":"en-US";
+ dayFmt=new Intl.DateTimeFormat(loc,{month:lang==="zh"?"long":"short",day:"numeric",weekday:"short"});
+ dayFmtYr=new Intl.DateTimeFormat(loc,{year:"numeric",month:lang==="zh"?"long":"short",day:"numeric",weekday:"short"});
+}
+rebuildDateFmt();
+
 let tt;
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
 
 async function api(u,o={}){
  const r=await fetch(u,{cache:"no-store",...o});
- const t=await r.text();
- let d;try{d=t?JSON.parse(t):{}}catch(e){d={raw:t}}
+ const tx=await r.text();
+ let d;try{d=tx?JSON.parse(tx):{}}catch(e){d={raw:tx}}
  if(r.status===401&&!u.startsWith("/auth/")){handleUnauthorized()}
  if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.status=r.status;e.data=d;throw e}
  return d;
@@ -601,24 +1115,25 @@ async function sha256(buf){
 const meta=document.querySelector('meta[name="color-scheme"]'),mq=matchMedia("(prefers-color-scheme: dark)");
 const shown=()=>meta.content==="light dark"?(mq.matches?"dark":"light"):meta.content;
 function thLabel(){
- $("bth").querySelector(".sr").textContent=shown()==="dark"?"切换到浅色":"切换到深色";
- $("bth").title=meta.content==="light dark"?"外观：跟随系统":"外观：手动";
+ const lbl=shown()==="dark"?t("theme.toLight"):t("theme.toDark");
+ const ttl=meta.content==="light dark"?t("theme.titleAuto"):t("theme.titleManual");
+ $("bth").querySelector(".sr").textContent=lbl;$("bth").title=ttl;
+ $("ath").querySelector(".sr").textContent=lbl;$("ath").title=ttl;
  const cur=meta.content==="light"||meta.content==="dark"?meta.content:"light dark";
  $("thseg")?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===cur));
 }
 function setTheme(mode,silent){
- try{mode==="light dark"?ls.removeItem("color-scheme"):ls.setItem("color-scheme",mode)}catch(e){}
+ mode==="light dark"?lsDel("color-scheme"):lsSet("color-scheme",mode);
  meta.content=mode;thLabel();
- if(!silent)toast(mode==="light dark"?"已恢复跟随系统外观":mode==="dark"?"已切换为深色":"已切换为浅色");
+ if(!silent)toast(mode==="light dark"?t("theme.toastAuto"):mode==="dark"?t("theme.toastDark"):t("theme.toastLight"));
 }
 $("bth").onclick=()=>{
- const t=shown()==="dark"?"light":"dark",sys=mq.matches?"dark":"light";
- setTheme(t===sys?"light dark":t);
+ const nx=shown()==="dark"?"light":"dark",sys=mq.matches?"dark":"light";
+ setTheme(nx===sys?"light dark":nx);
 };
 $("ath").onclick=$("bth").onclick;
 $("thseg").onclick=e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t)};
-addEventListener("storage",e=>{if(e.key==="color-scheme"){meta.content=e.newValue||"light dark";thLabel()}});
-mq.addEventListener("change",thLabel);thLabel();
+mq.addEventListener("change",thLabel);
 
 /* ---------- dialogs: light-dismiss fallback ---------- */
 if(!("closedBy" in HTMLDialogElement.prototype)){
@@ -639,36 +1154,36 @@ const isNetBusy=()=>lbOpen||xfer.on||modBusy;
 const canDir=typeof window.showDirectoryPicker==="function";
 const canShare=typeof navigator.share==="function"&&typeof navigator.canShare==="function";
 const savePref={mode:"download",dir:null};
-try{
- const m=ls.getItem("ws.saveMode");
+{
+ const m=lsGet("ws.saveMode");
  if(m==="share"&&canShare)savePref.mode="share";
-}catch(e){}
+}
 
 function paintSaveUi(){
- const lb=savePref.mode==="dir"&&savePref.dir?savePref.dir.name:savePref.mode==="share"?"系统分享":"默认下载";
+ const lb=savePref.mode==="dir"&&savePref.dir?savePref.dir.name:savePref.mode==="share"?t("save.lbShare"):t("save.lbDl");
  $("savlb").textContent=lb;
  $("op-dl").setAttribute("aria-checked",savePref.mode==="download");
  $("op-dir").setAttribute("aria-checked",savePref.mode==="dir"&&!!savePref.dir);
  $("op-sh").setAttribute("aria-checked",savePref.mode==="share");
  $("op-dir").disabled=!canDir;
- if(!canDir)$("op-dir-d").textContent="当前浏览器或 HTTP 局域网连接不支持目录写入。";
- else $("op-dir-d").textContent=savePref.dir?`当前目录：${savePref.dir.name}`:"选择本地目录后直接写入，批量导出无反复弹窗。";
+ if(!canDir)$("op-dir-d").textContent=t("save.dirUnsup");
+ else $("op-dir-d").textContent=savePref.dir?t("save.dirCur",{name:savePref.dir.name}):t("save.dirDesc");
  $("op-sh").disabled=!canShare;
- if(!canShare)$("op-sh-d").textContent="当前浏览器或 HTTP 局域网连接不支持文件分享。";
- else $("op-sh-d").textContent="下载后唤起系统分享，可直接存至相册或隔空投送。";
+ if(!canShare)$("op-sh-d").textContent=t("save.shUnsup");
+ else $("op-sh-d").textContent=t("save.shDesc");
  $("dirbar").hidden=!(savePref.mode==="dir"&&savePref.dir);
  if(savePref.dir)$("dirname").textContent=savePref.dir.name;
 }
 async function pickDir(){
- if(!canDir)return toast("当前环境不支持指定文件夹");
+ if(!canDir)return toast(t("save.toastDirUnsup"));
  try{
   const hdl=await window.showDirectoryPicker({mode:"readwrite"});
   savePref.dir=hdl;savePref.mode="dir";
-  try{ls.setItem("ws.saveMode","download")}catch(e){}
-  paintSaveUi();toast("已设为写入目录："+hdl.name);
+  lsSet("ws.saveMode","download");
+  paintSaveUi();toast(t("save.toastDirSet",{name:hdl.name}));
  }catch(e){
   if(e.name==="AbortError")return;
-  toast(e.name==="SecurityError"?"当前非安全连接，浏览器限制访问本地目录":"选择文件夹失败："+e.message);
+  toast(e.name==="SecurityError"?t("save.toastDirSec"):t("save.toastDirFail",{msg:e.message}));
  }
 }
 async function writeToDir(dir,blob,name){
@@ -683,30 +1198,35 @@ async function writeToDir(dir,blob,name){
 }
 $("bsave").onclick=()=>{paintSaveUi();$("savedlg").showModal()};
 $("svx").onclick=()=>$("savedlg").close();
-$("op-dl").onclick=()=>{savePref.mode="download";try{ls.setItem("ws.saveMode","download")}catch(e){}paintSaveUi();toast("已设为浏览器逐个下载");$("savedlg").close()};
+$("op-dl").onclick=()=>{savePref.mode="download";lsSet("ws.saveMode","download");paintSaveUi();toast(t("save.toastDl"));$("savedlg").close()};
 $("op-dir").onclick=async()=>{if(savePref.dir){savePref.mode="dir";paintSaveUi();$("savedlg").close()}else await pickDir()};
 $("dirpick").onclick=pickDir;
-$("op-sh").onclick=()=>{if(!canShare)return;savePref.mode="share";try{ls.setItem("ws.saveMode","share")}catch(e){}paintSaveUi();toast("已设为系统分享面板");$("savedlg").close()};
-paintSaveUi();
+$("op-sh").onclick=()=>{if(!canShare)return;savePref.mode="share";lsSet("ws.saveMode","share");paintSaveUi();toast(t("save.toastShare"));$("savedlg").close()};
 
 /* ---------- navigation ---------- */
-const titles={photos:"相册",mods:"插件",status:"状态"};
+const views=["photos","mods","status"];
 let view="";
+function updateTitle(){
+ if(auth.unlocked&&view)document.title=t("nav."+view)+" · WiFiSync";
+ else if(auth.mode==="setup")document.title=t("auth.setupTitle")+" · WiFiSync";
+ else if(auth.mode==="login")document.title=t("auth.loginTitle")+" · WiFiSync";
+ else document.title="WiFiSync · "+camName();
+}
 function go(v){
  if(view===v)return;view=v;
- document.querySelectorAll(".tab").forEach(t=>t.dataset.v===v?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current"));
- for(const k in titles)$("v-"+k).hidden=k!==v;
- $("vt").textContent=titles[v];updSel();
+ document.querySelectorAll(".tab").forEach(tb=>tb.dataset.v===v?tb.setAttribute("aria-current","page"):tb.removeAttribute("aria-current"));
+ for(const k of views)$("v-"+k).hidden=k!==v;
+ $("vt").textContent=t("nav."+v);updateTitle();updSel();
  if(v==="photos"&&!cat.started)loadCatalog();
  if(v==="mods")loadMods();
  if(v==="status"){paintStatus();poll(true)}
  history.replaceState(null,"","#"+v);
 }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{go(t.dataset.v);scrollTo(0,0)});
+document.querySelectorAll(".tab").forEach(tb=>tb.onclick=()=>{go(tb.dataset.v);scrollTo(0,0)});
 $("conn").onclick=()=>{go("status");scrollTo(0,0)};
 
 /* ---------- status & diagnostic log ---------- */
-let st=null,stFail=0;
+let st=null,stFail=0,logState="idle",logErr="";
 async function poll(force){
  if(!auth.unlocked)return;
  if(document.hidden&&!force)return;
@@ -715,50 +1235,71 @@ async function poll(force){
  catch(e){
   if(e.status===401)return;
   if(++stFail>1||force){
-   $("conn").className="conn off";$("conn").textContent="未连接";
-   $("rf").textContent="无法连接相机，请确认已连入相机 Wi-Fi。";
-   $("stsub").textContent="连接已断开";
+   st=null;paintStatus();
   }
  }
 }
 const camName=()=>st&&(st.body_name||st.model)||"ZV-1";
-const upt=ms=>{const s=Math.floor((ms||0)/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh?`${hh} 小时 ${mm} 分`:`${mm} 分 ${s%60} 秒`};
+const upt=ms=>{const s=Math.floor((ms||0)/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh?t("status.uptHm",{h:hh,m:mm}):t("status.uptMs",{m:mm,s:s%60})};
 function paintStatus(){
- if(!st){$("inkv").innerHTML='<dt>状态</dt><dd class="txt">未连接</dd>';return}
- const c=$("conn");c.className="conn on";c.textContent=camName();
+ const c=$("conn");
+ if(!st){
+  if(stFail>0){
+   c.className="conn off";c.textContent=t("conn.offline");
+   $("rf").textContent=t("foot.offline");
+   $("stsub").textContent=t("status.disconnected");
+  }else{
+   c.className="conn";c.textContent=t("conn.connecting");
+   $("rf").textContent=t("foot.connecting");
+   $("stsub").textContent=t("status.connecting");
+  }
+  $("inkv").innerHTML=`<dt>${esc(t("status.kStatus"))}</dt><dd class="txt">${esc(stFail>0?t("conn.offline"):t("conn.connecting"))}</dd>`;
+  return;
+ }
+ c.className="conn on";c.textContent=camName();
  $("rb").textContent="Sony "+camName();
  const ip=location.hostname&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"?location.hostname:(st.ip||location.hostname||"");
- const net="相机原生 Wi-Fi";
+ const net=t("status.net");
  const sent=(st.cfiles_served||0)+(st.files_served||0);
- $("rf").innerHTML=`<b>${esc(net)}</b>${esc(ip)}<br>已传 ${sent} 个文件`;
+ $("rf").innerHTML=`<b>${esc(net)}</b>${esc(ip)}<br>${esc(tn(sent,"foot.sent1","foot.sentN"))}`;
  $("stsub").textContent=`${net}${ip?" · "+ip:""}`;
  const rows=[
-  ["机型",camName(),1],
-  ["固件",st.firmware||st.system_version||st.fw,0],
-  ["连接模式",net,1],
-  ["IP 地址",ip,0],
-  ["运行时长",upt(st.uptime_ms),1],
-  ["已传原文件",st.cfiles_served,0],
-  ["已传预览",st.cpreviews_served,0],
-  ["错误计数",st.errors,0],
-  ["构建版本",st.build,0]
+  [t("status.kModel"),camName(),1],
+  [t("status.kFw"),st.firmware||st.system_version||st.fw,0],
+  [t("status.kConn"),net,1],
+  [t("status.kIp"),ip,0],
+  [t("status.kUptime"),upt(st.uptime_ms),1],
+  [t("status.kFiles"),st.cfiles_served,0],
+  [t("status.kPrev"),st.cpreviews_served,0],
+  [t("status.kErr"),st.errors,0],
+  [t("status.kBuild"),st.build,0]
  ];
- $("inkv").innerHTML=rows.filter(r=>r[1]!=null&&r[1]!=="").map(r=>`<dt>${r[0]}</dt><dd${r[2]?' class="txt"':""}>${esc(r[1])}</dd>`).join("");
+ $("inkv").innerHTML=rows.filter(r=>r[1]!=null&&r[1]!=="").map(r=>`<dt>${esc(r[0])}</dt><dd${r[2]?' class="txt"':""}>${esc(r[1])}</dd>`).join("");
+}
+function paintLogPlaceholder(){
+ const p=$("logp");
+ if(logState==="idle")p.textContent=t("status.logIdle");
+ else if(logState==="loading")p.textContent=t("status.logLoading");
+ else if(logState==="empty")p.textContent=t("status.logEmpty");
+ else if(logState==="err")p.textContent=t("status.logFail",{msg:logErr});
 }
 async function loadLog(){
- const p=$("logp");p.textContent="读取中…";
+ const p=$("logp");logState="loading";paintLogPlaceholder();
  try{
   const r=await fetch("/log",{cache:"no-store"});
   if(r.status===401){handleUnauthorized();return}
-  p.textContent=(await r.text())||"（日志为空）";p.scrollTop=p.scrollHeight;
- }catch(e){p.textContent="读取失败："+e.message}
+  const tx=await r.text();
+  if(tx){logState="ok";p.textContent=tx}
+  else{logState="empty";paintLogPlaceholder()}
+  p.scrollTop=p.scrollHeight;
+ }catch(e){logState="err";logErr=e.message;paintLogPlaceholder()}
 }
 $("strel").onclick=()=>poll(true);
 $("blog").onclick=loadLog;
 $("logd").addEventListener("toggle",()=>{if($("logd").open)loadLog()});
 
 /* ---------- photos & protected max-2-concurrency blob thumbnail queue ---------- */
-const cat={items:[],map:new Map(),next:"",done:false,started:false,busy:false,gen:0,err:"",autoRetried:false};
+const cat={items:[],map:new Map(),next:"",done:false,started:false,busy:false,gen:0,errKey:"",autoRetried:false};
 let filt="",sel=new Set(),selMode=false,tiles=new Map(),view_list=[],rq=0;
 const keyOf=f=>f.folder+"/"+f.name;
 
@@ -852,7 +1393,7 @@ async function fetchThumb(t,g,tries){
 }
 
 async function loadCatalog(reset){
- if(reset){cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.err="";resetThumbs();tiles.clear();sel.clear()}
+ if(reset){cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.errKey="";resetThumbs();tiles.clear();sel.clear()}
  if(cat.busy&&!reset)return;
  cat.started=true;cat.busy=true;const g=cat.gen;let fails=0;render();
  for(let pass=0;pass<2&&g===cat.gen;pass++){
@@ -863,18 +1404,18 @@ async function loadCatalog(reset){
     for(const f of d.files||[]){const k=keyOf(f);if(!cat.map.has(k)){cat.map.set(k,f);cat.items.push(f)}}
     cat.done=!!d.done||(!d.next||d.next===cat.next)&&!(d.files||[]).length;
     cat.next=d.next||cat.next;
-    if(cat.done&&!cat.items.length&&!cat.err&&!reset&&!cat.autoRetried)break;
+    if(cat.done&&!cat.items.length&&!cat.errKey&&!reset&&!cat.autoRetried)break;
     render();
    }catch(e){
     if(g!==cat.gen)return;
     if(e.status===401){cat.busy=false;return}
-    if(e.status===501||e.status===404){cat.done=true;cat.err="相机未开放存储卡目录。";break}
-    cat.err=e.status===503?"相机正忙，稍后继续读取…":"读取中断，正在重试…";render();
+    if(e.status===501||e.status===404){cat.done=true;cat.errKey="photos.errUnavail";break}
+    cat.errKey=e.status===503?"photos.errBusy":"photos.errRetry";render();
     await sleep(Math.min(8000,1200*++fails));
    }
   }
   if(g!==cat.gen)return;
-  if(cat.done&&!cat.items.length&&!cat.err&&!reset&&!cat.autoRetried){
+  if(cat.done&&!cat.items.length&&!cat.errKey&&!reset&&!cat.autoRetried){
    cat.autoRetried=true;cat.done=false;cat.next="";
    await sleep(1500);
    if(g!==cat.gen)return;
@@ -882,7 +1423,7 @@ async function loadCatalog(reset){
   }
   break;
  }
- if(g===cat.gen){cat.busy=false;if(cat.done&&cat.err&&cat.err.indexOf("未开放")<0)cat.err="";render()}
+ if(g===cat.gen){cat.busy=false;if(cat.done&&cat.errKey&&cat.errKey!=="photos.errUnavail")cat.errKey="";render()}
 }
 
 const sortKey=f=>(f.date||"")+f.name;
@@ -891,18 +1432,19 @@ function filtered(){
  return a.sort((x,y)=>sortKey(y)<sortKey(x)?-1:sortKey(y)>sortKey(x)?1:0);
 }
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})}
-const dayFmt=new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"short"}),yr=new Date().getFullYear();
+const yr=new Date().getFullYear();
 function dayLabel(d){
- if(!d)return"日期未知";
- const t=new Date(d.slice(0,10)+"T00:00:00");
- if(isNaN(t))return d.slice(0,10);
- return(t.getFullYear()!==yr?t.getFullYear()+"年":"")+dayFmt.format(t);
+ if(!d)return t("photos.dateUnknown");
+ const dt=new Date(d.slice(0,10)+"T00:00:00");
+ if(isNaN(dt))return d.slice(0,10);
+ if(lang==="zh")return(dt.getFullYear()!==yr?dt.getFullYear()+"年":"")+dayFmt.format(dt);
+ return dt.getFullYear()!==yr?dayFmtYr.format(dt):dayFmt.format(dt);
 }
 function doRender(){
  view_list=filtered();
  const w=$("gwrap"),frag=document.createDocumentFragment();
  let day=null,grid=null,hdr=null,cnt=0,hasVid=false;
- const flush=()=>{if(hdr)hdr.querySelector("span").textContent=cnt+(hasVid?" 项":" 张")};
+ const flush=()=>{if(hdr)hdr.querySelector("span").textContent=hasVid?tn(cnt,"photos.item1","photos.itemN"):tn(cnt,"photos.photo1","photos.photoN")};
  for(const f of view_list){
   const d=(f.date||"").slice(0,10);
   if(d!==day||!grid){flush();day=d;cnt=0;hasVid=false;hdr=h("div","grp",esc(dayLabel(f.date))+" <span></span>");grid=h("div","grid");frag.append(hdr,grid)}
@@ -911,30 +1453,36 @@ function doRender(){
  }
  flush();w.replaceChildren(frag);
  const n=cat.items.length,r=cat.items.filter(f=>f.ext==="ARW").length,v=cat.items.filter(f=>f.ext==="MP4").length;
- const parts=[];if(r)parts.push("RAW "+r);if(v)parts.push("视频 "+v);
- $("pcount").textContent=n?`${n} ${v?"项":"张"}`+(parts.length?" · "+parts.join(" · "):""):"";
- $("pst").innerHTML=!cat.done?`<span>${esc(cat.err||"正在读取存储卡…")}（已读取 ${n}）</span>`:cat.err?esc(cat.err):!n?`<div class="empty">${ico("ph")}<br>存储卡里还没有照片。</div>`:!view_list.length?"没有此类型的文件。":"";
+ const parts=[];
+ if(r)parts.push(lang==="zh"?"RAW "+r:r+" RAW");
+ if(v)parts.push(tn(v,"photos.vid1","photos.vidN"));
+ $("pcount").textContent=n?(v?tn(n,"photos.item1","photos.itemN"):tn(n,"photos.photo1","photos.photoN"))+(parts.length?" · "+parts.join(" · "):""):"";
+ const errTxt=cat.errKey?t(cat.errKey):"";
+ $("pst").innerHTML=!cat.done?`<span>${esc(t("photos.loaded",{msg:errTxt||t("photos.reading"),n}))}</span>`:errTxt?esc(errTxt):!n?`<div class="empty">${ico("ph")}<br>${esc(t("photos.empty"))}</div>`:!view_list.length?esc(t("photos.emptyFilter")):"";
  updSel();
 }
 function tileFor(f){
- const k=keyOf(f);let t=tiles.get(k);
- if(!t){
-  t=h("div","tile");t.k=k;t.f=f;t.s=0;t.vis=false;t.ac=null;t.url=null;
+ const k=keyOf(f);let ti=tiles.get(k);
+ if(!ti){
+  ti=h("div","tile");ti.k=k;ti.f=f;ti.s=0;ti.vis=false;ti.ac=null;ti.url=null;
   const badge=f.ext==="ARW"?'<span class="tag">RAW</span>':f.ext==="MP4"?`<span class="ply" aria-hidden="true">${ico("play")}</span><span class="tag">MP4</span>`:"";
-  t.innerHTML=`<span class="ph">${f.ext}</span><button class="op" type="button" aria-label="${esc(f.name)}"><img alt="" decoding="async"></button>${badge}${f.protected?`<span class="lk" title="已保护">${ico("lk")}</span>`:""}<button class="pk" type="button" aria-label="选择 ${esc(f.name)}"></button>`;
-  tiles.set(k,t);io.observe(t);
+  ti.innerHTML=`<span class="ph">${f.ext}</span><button class="op" type="button" aria-label="${esc(f.name)}"><img alt="" decoding="async"></button>${badge}${f.protected?`<span class="lk" title="${esc(t("photos.protected"))}">${ico("lk")}</span>`:""}<button class="pk" type="button" aria-label="${esc(t("photos.selectItem",{name:f.name}))}"></button>`;
+  tiles.set(k,ti);io.observe(ti);
+ }else{
+  const pk=ti.querySelector(".pk");if(pk)pk.setAttribute("aria-label",t("photos.selectItem",{name:f.name}));
+  const lk=ti.querySelector(".lk");if(lk)lk.title=t("photos.protected");
  }
- t.classList.toggle("sel",sel.has(k));t.querySelector(".pk").setAttribute("aria-pressed",sel.has(k));
- return t;
+ ti.classList.toggle("sel",sel.has(k));ti.querySelector(".pk").setAttribute("aria-pressed",sel.has(k));
+ return ti;
 }
 $("gwrap").onclick=e=>{
- const t=e.target.closest(".tile");if(!t)return;
- if(e.target.closest(".pk")||selMode||sel.size)toggle(t.k);
- else openLb(view_list.indexOf(t.f));
+ const ti=e.target.closest(".tile");if(!ti)return;
+ if(e.target.closest(".pk")||selMode||sel.size)toggle(ti.k);
+ else openLb(view_list.indexOf(ti.f));
 };
 function toggle(k,on){
  on=on??!sel.has(k);on?sel.add(k):sel.delete(k);
- const t=tiles.get(k);if(t){t.classList.toggle("sel",on);t.querySelector(".pk").setAttribute("aria-pressed",on)}
+ const ti=tiles.get(k);if(ti){ti.classList.toggle("sel",on);ti.querySelector(".pk").setAttribute("aria-pressed",on)}
  updSel();
 }
 const dockEl=document.querySelector(".dock");
@@ -956,11 +1504,11 @@ addEventListener("resize",syncDock);
 function updSel(){
  const n=sel.size,show=view==="photos"&&(n||selMode);
  $("sbar").hidden=!show;document.body.classList.toggle("selmode",!!show);
- $("bsel").textContent=show?"完成":"选择";$("bsel").setAttribute("aria-pressed",!!show);
+ $("bsel").textContent=show?t("photos.done"):t("photos.select");$("bsel").setAttribute("aria-pressed",!!show);
  let b=0;for(const k of sel)b+=(cat.map.get(k)||{}).size||0;
- $("sc").textContent=`已选 ${n} 张`;$("ss").textContent=n?fmtB(b):"点按照片即可选择";
+ $("sc").textContent=t("photos.selCount",{n});$("ss").textContent=n?fmtB(b):t("photos.selHint");
  $("sdl").disabled=!n||xfer.on;
- $("sall").textContent=n&&view_list.every(f=>sel.has(keyOf(f)))?"全不选":"全选";
+ $("sall").textContent=n&&view_list.every(f=>sel.has(keyOf(f)))?t("photos.deselectAll"):t("photos.selectAll");
  syncDock();
 }
 $("bsel").onclick=()=>{if(selMode||sel.size){selMode=false;[...sel].forEach(k=>toggle(k,false))}else selMode=true;updSel()};
@@ -991,11 +1539,11 @@ function showLb(){
  im.src=src;im.alt=f.name;
  $("lbplay").hidden=!isVid;
  $("lbn").innerHTML=`<span class="top">${esc(f.name)}${f.protected?ico("lk"):""}</span><small>${li+1} / ${view_list.length}</small>`;
- const kind=isVid?"MP4 视频":f.ext==="ARW"?"RAW":"JPEG";
- const tip=full&&f.ext==="JPG"?" · 原图（长按可存相册）":"";
+ const kind=isVid?t("lb.kindVid"):f.ext==="ARW"?"RAW":"JPEG";
+ const tip=full&&f.ext==="JPG"?t("lb.origTip"):"";
  $("lbm").textContent=`${kind} · ${fmtB(f.size)}${f.date?" · "+f.date.slice(0,16):""}${tip}`;
  $("lbo").hidden=f.ext!=="JPG"||full;
- $("lbk").setAttribute("aria-pressed",sel.has(k));$("lbk").textContent=sel.has(k)?"已选":"选择";
+ $("lbk").setAttribute("aria-pressed",sel.has(k));$("lbk").textContent=sel.has(k)?t("photos.selected"):t("photos.select");
  $("lbp").hidden=li<=0;$("lbq").hidden=li>=view_list.length-1;
 }
 $("lbplay").onclick=()=>{
@@ -1036,7 +1584,7 @@ async function tryShareFiles(files){
  return true;
 }
 async function download(list){
- if(xfer.on)return toast("已有导出在进行");
+ if(xfer.on)return toast(t("xfer.busy"));
  clearPendingShare();
  xfer.on=true;xfer.ac=new AbortController();pauseThumbs();
  const sig=xfer.ac.signal,total=list.reduce((a,f)=>a+(f.size||0),0);
@@ -1044,10 +1592,10 @@ async function download(list){
  const useShare=savePref.mode==="share"&&canShare;
  let done=0,ok=0,bad=0,t0=performance.now(),dirFall=false;
  const shareFiles=[];
- setXf(true);updSel();$("xc").textContent="取消";$("xb").style.width="0";
+ setXf(true);updSel();$("xc").textContent=t("common.cancel");$("xb").style.width="0";
  for(let i=0;i<list.length&&!sig.aborted;i++){
   const f=list[i];
-  $("xt").textContent=`正在读取 ${i+1}/${list.length}`;$("xn").textContent=f.name;
+  $("xt").textContent=t("xfer.reading",{i:i+1,n:list.length});$("xn").textContent=f.name;
   try{
    const b=await grab(`/cfile/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}`,f.size,g=>{
     const cur=done+g;$("xb").style.width=(total?cur/total*100:0)+"%";
@@ -1057,7 +1605,7 @@ async function download(list){
     shareFiles.push(new File([b],f.name,{type:mimeOf(f.name)}));
    }else if(useDir&&!dirFall){
     try{await writeToDir(savePref.dir,b,f.name)}
-    catch(we){dirFall=true;toast("目录写入权限不可用，已改用浏览器下载");triggerDownload(b,f.name)}
+    catch(we){dirFall=true;toast(t("xfer.dirFall"));triggerDownload(b,f.name)}
    }else{
     triggerDownload(b,f.name);
    }
@@ -1066,37 +1614,37 @@ async function download(list){
   done+=f.size||0;$("xb").style.width=(total?done/total*100:100)+"%";
   if(i<list.length-1&&!useShare&&!useDir)await sleep(250);
  }
- xfer.on=false;$("xs").textContent="";$("xc").textContent="关闭";updSel();pump();
- if(sig.aborted){$("xt").textContent="已取消";$("xn").textContent=fmtB(done);return}
+ xfer.on=false;$("xs").textContent="";$("xc").textContent=t("common.close");updSel();pump();
+ if(sig.aborted){$("xt").textContent=t("xfer.cancelled");$("xn").textContent=fmtB(done);return}
  if(useShare&&shareFiles.length){
   try{
    if(await tryShareFiles(shareFiles)){
-    $("xt").textContent=`已分享 ${shareFiles.length} 个文件`;$("xn").textContent=fmtB(done);return;
+    $("xt").textContent=tn(shareFiles.length,"xfer.shared1","xfer.sharedN");$("xn").textContent=fmtB(done);return;
    }
   }catch(e){
-   if(e.name==="AbortError"){$("xt").textContent="已取消分享";$("xn").textContent=fmtB(done);return}
+   if(e.name==="AbortError"){$("xt").textContent=t("xfer.shareCancel");$("xn").textContent=fmtB(done);return}
    if(e.name==="NotAllowedError"){
     xfer.pending=shareFiles;$("xsh").hidden=false;syncDock();
-    $("xt").textContent=`已就绪 ${shareFiles.length} 个文件`;$("xn").textContent="点击下方按钮唤起系统分享";return;
+    $("xt").textContent=tn(shareFiles.length,"xfer.ready1","xfer.readyN");$("xn").textContent=t("xfer.readyHint");return;
    }
   }
-  toast("系统不支持分享此类型文件，已改为浏览器下载");
+  toast(t("xfer.shareUnsup"));
   for(const sf of shareFiles){triggerDownload(sf,sf.name);await sleep(220)}
  }
- $("xt").textContent=bad?`完成 ${ok} 个，失败 ${bad} 个`:useDir&&!dirFall?`已存入 ${savePref.dir.name}（${ok} 个）`:`已保存 ${ok} 个文件`;
+ $("xt").textContent=bad?t("xfer.doneFail",{ok,bad}):useDir&&!dirFall?t("xfer.doneDir",{dir:savePref.dir.name,ok}):tn(ok,"xfer.done1","xfer.doneN");
  $("xn").textContent=fmtB(done);
 }
 $("xshgo").onclick=async()=>{
  const files=xfer.pending;if(!files)return;
  try{
-  if(await tryShareFiles(files)){clearPendingShare();$("xt").textContent=`已分享 ${files.length} 个文件`;$("xn").textContent=""}
-  else{toast("当前浏览器无法分享这些文件，已改为下载");$("xshdl").click()}
- }catch(e){if(e.name!=="AbortError")toast("分享失败："+e.message)}
+  if(await tryShareFiles(files)){clearPendingShare();$("xt").textContent=tn(files.length,"xfer.shared1","xfer.sharedN");$("xn").textContent=""}
+  else{toast(t("xfer.shareBtnUnsup"));$("xshdl").click()}
+ }catch(e){if(e.name!=="AbortError")toast(t("xfer.shareFail",{msg:e.message}))}
 };
 $("xshdl").onclick=async()=>{
  const files=xfer.pending;if(!files)return;clearPendingShare();
  for(const sf of files){triggerDownload(sf,sf.name);await sleep(220)}
- $("xt").textContent=`已保存 ${files.length} 个文件`;$("xn").textContent="";
+ $("xt").textContent=tn(files.length,"xfer.done1","xfer.doneN");$("xn").textContent="";
 };
 $("xc").onclick=()=>{if(xfer.on)xfer.ac.abort();else{clearPendingShare();setXf(false)}};
 $("sdl").onclick=()=>{
@@ -1107,61 +1655,56 @@ $("sdl").onclick=()=>{
 
 /* ---------- mods ---------- */
 const MODRE=/^[A-Za-z0-9_][A-Za-z0-9._-]{0,58}\.mod$/;
-const modErr={
- bad_sha256:"SHA-256 格式无效",
- sha256_mismatch:"相机校验值与本机不一致，未写入",
- mod_too_large:"文件超过 512 KiB",
- mod_too_small:"文件小于 68 B",
- bad_smod_magic:"不是 SMOD v2 插件文件",
- mods_unsupported:"此固件不支持插件管理",
- upload_timeout:"上传超时，请靠近相机后重试",
- bad_mod_name:"文件名不合法",
- bad_name:"文件名不合法",
- bad_length:"文件长度无效",
- not_found:"插件不存在",
- truncated:"传输中断，文件不完整"
-};
-let mods=[],mf=null,mbuf=null,mhash="";
-function bootShow(){$("boot").hidden=!ls.getItem("ws.reboot")}
-$("bootx").onclick=()=>{ls.removeItem("ws.reboot");bootShow()};
+let mods=[],modsDir="",modsErr="",modsState="idle",mf=null,mbuf=null,mhash="";
+function bootShow(){$("boot").hidden=!lsGet("ws.reboot")}
+$("bootx").onclick=()=>{lsDel("ws.reboot");bootShow()};
 
+function paintMods(){
+ if(modsState==="idle"){$("mdir").textContent=t("mods.waiting");return}
+ if(modsState==="loading"){$("mdir").textContent=t("mods.loading");return}
+ if(modsState==="err"){
+  $("mdir").textContent=modErrText(modsErr)||t("mods.loadFail",{msg:modsErr});
+  $("mlist").replaceChildren();$("mem").hidden=true;return;
+ }
+ $("mdir").textContent=modsDir?tn(mods.length,"mods.countDir1","mods.countDirN",{dir:modsDir}):tn(mods.length,"mods.count1","mods.countN");
+ $("mlist").replaceChildren(...mods.map(m=>{
+  const li=h("li");
+  li.innerHTML=`<span class="ic">${ico("md")}</span><div class="t">${esc(m.name)}<small>${fmtB(m.size)}</small></div><button class="btn dan" type="button" aria-label="${esc(t("mods.delAria",{name:m.name}))}">${ico("tr")}${esc(t("mods.delBtn"))}</button>`;
+  li.querySelector("button").onclick=()=>delMod(m.name);return li;
+ }));
+ $("mem").hidden=!!mods.length;
+}
 async function loadMods(){
- bootShow();$("mdir").textContent="读取中…";
+ bootShow();modsState="loading";paintMods();
  try{
-  const d=await api("/mods");mods=d.mods||[];
-  $("mdir").textContent=d.dir?`${d.dir} · ${mods.length} 个`:`${mods.length} 个插件`;
-  $("mlist").replaceChildren(...mods.map(m=>{
-   const li=h("li");
-   li.innerHTML=`<span class="ic">${ico("md")}</span><div class="t">${esc(m.name)}<small>${fmtB(m.size)}</small></div><button class="btn dan" type="button" aria-label="删除 ${esc(m.name)}">${ico("tr")}删除</button>`;
-   li.querySelector("button").onclick=()=>delMod(m.name);return li;
-  }));
-  $("mem").hidden=!!mods.length;
- }catch(e){$("mdir").textContent=modErr[e.message]||"读取失败："+e.message;$("mlist").replaceChildren();$("mem").hidden=true}
+  const d=await api("/mods");mods=d.mods||[];modsDir=d.dir||"";modsErr="";modsState="ok";
+  paintMods();
+ }catch(e){modsErr=e.message;modsState="err";paintMods()}
 }
 $("mrel").onclick=loadMods;
 
 async function delMod(n){
- if(!await confirmBox("删除 "+n+"？","文件将从相机存储卡移除，已加载的插件在下次冷启动后停止运行。","删除"))return;
- try{await api("/mods/"+encodeURIComponent(n),{method:"DELETE"});ls.setItem("ws.reboot","1");toast("已删除 "+n);loadMods()}
- catch(e){toast(modErr[e.message]||"删除失败："+e.message)}
+ if(!await confirmBox(t("mods.delTitle",{name:n}),t("mods.delBody"),t("mods.delBtn")))return;
+ try{await api("/mods/"+encodeURIComponent(n),{method:"DELETE"});lsSet("ws.reboot","1");toast(t("mods.delToast",{name:n}));loadMods()}
+ catch(e){toast(modErrText(e.message)||t("mods.delFail",{msg:e.message}))}
 }
 function modChecks(){
  const n=$("mname").value.trim(),u=mbuf&&new Uint8Array(mbuf,0,Math.min(8,mbuf.byteLength));
  const magic=u&&u.length===8&&String.fromCharCode(u[0],u[1],u[2],u[3])==="SMOD"&&(u[4]|u[5]<<8|u[6]<<16|u[7]<<24)===2;
  const sz=mf&&mf.size>=68&&mf.size<=524288,nm=MODRE.test(n)&&!n.includes(".."),dup=mods.some(m=>m.name===n);
- const it=(ok,t,warn)=>`<li class="${ok?"ok":warn?"":"bad"}">${ico(ok?"ok":warn?"st":"x")}<span>${t}</span></li>`;
- $("mchk").innerHTML=it(sz,`大小 ${fmtB(mf?mf.size:0)}${sz?"":"（须为 68 B 至 512 KiB）"}`)
-  +it(magic,magic?"SMOD v2 文件头校验通过":"文件头不是 SMOD v2")
-  +it(nm,nm?"文件名可用":"仅允许字母、数字、点、下划线和连字符，并以 .mod 结尾")
-  +(dup?it(false,"将覆盖相机上的同名插件",true):"");
+ const it=(ok,tx,warn)=>`<li class="${ok?"ok":warn?"":"bad"}">${ico(ok?"ok":warn?"st":"x")}<span>${esc(tx)}</span></li>`;
+ $("mchk").innerHTML=it(sz,t(sz?"mods.chkSizeOk":"mods.chkSizeBad",{size:fmtB(mf?mf.size:0)}))
+  +it(magic,t(magic?"mods.chkMagicOk":"mods.chkMagicBad"))
+  +it(nm,t(nm?"mods.chkNameOk":"mods.chkNameBad"))
+  +(dup?it(false,t("mods.chkDup"),true):"");
  $("mup").disabled=!(sz&&magic&&nm&&mhash);
 }
 async function pickMod(file){
  if(!file)return;mf=file;mbuf=null;mhash="";
  $("mpick").hidden=false;$("mprog").hidden=true;
  $("mname").value=file.name.replace(/[^A-Za-z0-9._-]/g,"_").replace(/^[.-]+/,"").replace(/\.\.+/g,".");
- $("mhash").textContent="计算中…";modChecks();
- if(file.size>524288){$("mhash").textContent="文件过大，未计算";return}
+ $("mhash").textContent=t("mods.computing");modChecks();
+ if(file.size>524288){$("mhash").textContent=t("mods.tooLarge");return}
  mbuf=await file.arrayBuffer();mhash=await sha256(mbuf);
  if(mf!==file)return;
  $("mhash").textContent=mhash;modChecks();
@@ -1170,14 +1713,14 @@ $("mfile").onchange=e=>{pickMod(e.target.files[0]);e.target.value=""};
 $("mname").oninput=modChecks;
 {
  const d=$("drop");
- ["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("ov")}));
- ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("ov")));
+ ["dragenter","dragover"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("ov")}));
+ ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,()=>d.classList.remove("ov")));
  d.addEventListener("drop",e=>{e.preventDefault();pickMod(e.dataTransfer.files[0])});
 }
 $("mcan").onclick=()=>{mf=mbuf=null;mhash="";$("mpick").hidden=true};
 $("mup").onclick=async()=>{
  const n=$("mname").value.trim(),bar=$("mprog");
- if(mods.some(m=>m.name===n)&&!await confirmBox("覆盖 "+n+"？","相机上已有同名插件，上传后将替换原文件。","覆盖"))return;
+ if(mods.some(m=>m.name===n)&&!await confirmBox(t("mods.ovTitle",{name:n}),t("mods.ovBody"),t("mods.ovBtn")))return;
  $("mup").disabled=true;bar.hidden=false;bar.firstChild.style.width="0";
  modBusy=true;pauseThumbs();
  const done=()=>{modBusy=false;bar.hidden=true;pump()};
@@ -1190,42 +1733,48 @@ $("mup").onclick=async()=>{
   if(x.status===401){done();$("mup").disabled=false;handleUnauthorized();return}
   if(x.status>=200&&x.status<300&&d.ok){
    const same=(d.sha256||"").toLowerCase()===mhash;
-   ls.setItem("ws.reboot","1");
-   $("mchk").innerHTML=`<li class="${same?"ok":"bad"}">${ico(same?"ok":"x")}<span>${same?"相机校验一致，已写入 "+esc(d.name||n):"相机返回的校验值不一致，请重新上传"}</span></li>`;
+   lsSet("ws.reboot","1");
+   $("mchk").innerHTML=`<li class="${same?"ok":"bad"}">${ico(same?"ok":"x")}<span>${esc(same?t("mods.upOk",{name:d.name||n}):t("mods.upBad"))}</span></li>`;
    $("mhash").textContent=mhash;
-   toast(same?"插件已安装，冷启动后生效":"校验值不一致");
+   toast(t(same?"mods.upToastOk":"mods.upToastBad"));
    mf=mbuf=null;mhash="";done();loadMods();
-  }else{toast(modErr[d.error]||"上传失败：HTTP "+x.status);$("mup").disabled=false;done()}
+  }else{toast(modErrText(d.error)||t("mods.upFail",{code:x.status}));$("mup").disabled=false;done()}
  };
- x.onerror=x.ontimeout=()=>{toast("上传中断，请检查相机连接");$("mup").disabled=false;done()};
+ x.onerror=x.ontimeout=()=>{toast(t("mods.upNetErr"));$("mup").disabled=false;done()};
  x.timeout=120000;x.send(mbuf);
 };
 
 /* ---------- auth gate ---------- */
-const auth={unlocked:false,mode:"loading",retryTimer:0,retrySec:0,pollTimer:0,booted:false,checking:false};
+const auth={unlocked:false,mode:"checking",retryTimer:0,retrySec:0,pollTimer:0,booted:false,checking:false,errKey:"",errVars:null};
 function stopLockTimer(){if(auth.retryTimer){clearInterval(auth.retryTimer);auth.retryTimer=0}}
 function stopAuthPoll(){if(auth.pollTimer){clearTimeout(auth.pollTimer);auth.pollTimer=0}}
 function setRetryBusy(busy){
  const b=$("aretry");
  b.disabled=busy;
- b.querySelector("span").textContent=busy?"正在重试…":"立即重试";
+ b.querySelector("span").textContent=t(busy?"auth.retryingBtn":"auth.retryBtn");
+}
+function paintPwVis(){
+ for(const [inp,btn] of [["apw","apwt"],["acf","acft"]]){
+  const show=$(inp).type==="text";
+  const b=$(btn);
+  b.setAttribute("aria-pressed",show?"true":"false");
+  b.setAttribute("aria-label",t(show?"auth.hidePw":"auth.showPw"));
+ }
 }
 function resetPwVis(){
- for(const [inp,btn] of [["apw","apwt"],["acf","acft"]]){
-  $(inp).type="password";
-  const b=$(btn);
-  b.setAttribute("aria-pressed","false");
-  b.setAttribute("aria-label","显示密码");
- }
+ $("apw").type="password";
+ $("acf").type="password";
+ paintPwVis();
 }
 function clearAuthErr(keepText){
  $("apw").removeAttribute("aria-invalid");
  $("acf").removeAttribute("aria-invalid");
- if(!keepText)$("aerr").textContent="";
+ if(!keepText){auth.errKey="";auth.errVars=null;$("aerr").textContent=""}
 }
-function setAuthErr(msg,target,selectText){
+function setAuthErr(key,vars,target,selectText){
  clearAuthErr(true);
- $("aerr").textContent=msg;
+ auth.errKey=key||"";auth.errVars=vars||null;
+ $("aerr").textContent=key?t(key,vars):"";
  if(target){
   target.setAttribute("aria-invalid","true");
   target.focus();
@@ -1235,10 +1784,8 @@ function setAuthErr(msg,target,selectText){
 for(const b of document.querySelectorAll(".pwt")){
  b.onclick=()=>{
   const inp=$(b.dataset.pw);
-  const show=inp.type==="password";
-  inp.type=show?"text":"password";
-  b.setAttribute("aria-pressed",show?"true":"false");
-  b.setAttribute("aria-label",show?"隐藏密码":"显示密码");
+  inp.type=inp.type==="password"?"text":"password";
+  paintPwVis();
  };
 }
 for(const id of ["apw","acf"]){
@@ -1249,53 +1796,72 @@ function setRetryCountdown(sec){
  const tick=()=>{
   if(auth.retrySec>0){
    $("asubbtn").disabled=true;
-   $("aerr").textContent=`尝试次数过多，请 ${auth.retrySec} 秒后重试`;
+   setAuthErr("auth.errLock",{sec:auth.retrySec});
    auth.retrySec--;
   }else{
    stopLockTimer();$("asubbtn").disabled=false;
-   if($("aerr").textContent.includes("尝试次数过多"))$("aerr").textContent="";
+   if(auth.errKey==="auth.errLock")clearAuthErr();
   }
  };
  tick();if(auth.retrySec>0)auth.retryTimer=setInterval(tick,1000);
+}
+function paintAuthText(){
+ if(auth.mode==="setup"){
+  $("atitle").textContent=t("auth.setupTitle");
+  $("asub").textContent=t("auth.setupSub");
+  $("apwl").textContent=t("auth.newPw");
+  $("asubbtn").textContent=t("auth.setupBtn");
+ }else if(auth.mode==="login"){
+  $("atitle").textContent=t("auth.loginTitle");
+  $("asub").textContent=t("auth.loginSub");
+  $("apwl").textContent=t("auth.pwLabel");
+  $("asubbtn").textContent=t("auth.loginBtn");
+ }else if(auth.mode==="loading"){
+  $("atitle").textContent=t("auth.offlineTitle");
+  $("asub").textContent=t("auth.offlineSub");
+ }else{
+  $("atitle").textContent=t("auth.checkingTitle");
+  $("asub").textContent=t("auth.checkingSub");
+ }
+ paintPwVis();
+ setRetryBusy(auth.checking);
+ if(auth.errKey)$("aerr").textContent=t(auth.errKey,auth.errVars);
+ updateTitle();
 }
 function showAuthScreen(mode,retryAfter){
  auth.unlocked=false;auth.mode=mode;
  document.body.classList.add("locked");
  $("auth").hidden=false;
- $("afields").hidden=mode==="loading";
+ $("afields").hidden=mode==="loading"||mode==="checking";
  $("aretry").hidden=mode!=="loading";
  resetPwVis();clearAuthErr();
  $("apw").value="";$("acf").value="";
  $("asubbtn").disabled=false;stopLockTimer();
  if(mode==="setup"){
   stopAuthPoll();
-  $("atitle").textContent="设置访问密码";
-  $("asub").textContent="首次使用请设置 4 至 64 位密码，仅用于保护局域网相册与插件管理。";
-  $("apwl").textContent="新密码";$("apw").autocomplete="new-password";
-  $("acfw").hidden=false;$("asubbtn").textContent="设置并进入";$("ahint").hidden=false;
+  $("apw").autocomplete="new-password";
+  $("acfw").hidden=false;$("ahint").hidden=false;
+  paintAuthText();
   setTimeout(()=>$("apw").focus(),40);
  }else if(mode==="login"){
   stopAuthPoll();
-  $("atitle").textContent="输入密码解锁";
-  $("asub").textContent="请输入访问密码以浏览和导出存储卡照片。";
-  $("apwl").textContent="访问密码";$("apw").autocomplete="current-password";
-  $("acfw").hidden=true;$("asubbtn").textContent="解锁";$("ahint").hidden=false;
+  $("apw").autocomplete="current-password";
+  $("acfw").hidden=true;$("ahint").hidden=false;
+  paintAuthText();
   if(retryAfter>0)setRetryCountdown(retryAfter);
   else setTimeout(()=>$("apw").focus(),40);
  }else{
-  $("atitle").textContent="正在连接相机…";
-  $("asub").textContent="无法检查访问状态，请确认已连入相机 Wi-Fi。";
   $("ahint").hidden=true;
-  setRetryBusy(auth.checking);
+  paintAuthText();
  }
 }
 function clearPrivateState(){
  if($("lb").open)$("lb").close();
  if(xfer.on&&xfer.ac)xfer.ac.abort();
- cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.started=false;cat.busy=false;cat.err="";cat.autoRetried=false;
+ cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.started=false;cat.busy=false;cat.errKey="";cat.autoRetried=false;
  resetThumbs();tiles.clear();sel.clear();selMode=false;
  $("gwrap").replaceChildren();$("pst").innerHTML="";$("pcount").textContent="";
- mods=[];$("mlist").replaceChildren();st=null;view="";
+ mods=[];modsDir="";modsErr="";modsState="idle";$("mlist").replaceChildren();st=null;stFail=0;view="";
  clearPendingShare();setXf(false);updSel();
 }
 function enterApp(){
@@ -1308,7 +1874,7 @@ function enterApp(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll(false)});
  }
  poll(true);
- go(["photos","mods","status"].includes(location.hash.slice(1))?location.hash.slice(1):"photos");
+ go(views.includes(location.hash.slice(1))?location.hash.slice(1):"photos");
 }
 async function checkAuth(){
  if(auth.checking)return;
@@ -1339,7 +1905,7 @@ function handleUnauthorized(){
 async function doLogout(){
  try{await api("/auth/logout",{method:"POST"})}catch(e){}
  clearPrivateState();
- toast("已锁定");
+ toast(t("auth.toastLocked"));
  checkAuth();
 }
 $("rlock").onclick=doLogout;$("mlock").onclick=doLogout;$("slock").onclick=doLogout;
@@ -1348,20 +1914,20 @@ $("aform").onsubmit=async e=>{
  if(auth.retrySec>0)return;
  const pw=$("apw").value,cf=$("acf").value;
  if(auth.mode==="setup"){
-  if(pw.length<4){setAuthErr("密码至少需要 4 个字符",$("apw"));return}
-  if(pw.length>64){setAuthErr("密码最多 64 个字符",$("apw"));return}
-  if(pw!==cf){setAuthErr("两次输入的密码不一致",$("acf"));return}
+  if(pw.length<4){setAuthErr("auth.errMin",null,$("apw"));return}
+  if(pw.length>64){setAuthErr("auth.errMax",null,$("apw"));return}
+  if(pw!==cf){setAuthErr("auth.errMismatch",null,$("acf"));return}
   $("asubbtn").disabled=true;clearAuthErr();
-  try{await api("/auth/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw,confirm:cf})});toast("密码已设置");enterApp()}
+  try{await api("/auth/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw,confirm:cf})});toast(t("auth.toastSet"));enterApp()}
   catch(err){
-   const msg={weak_password:"密码长度须为 4 至 64 位",password_mismatch:"两次输入的密码不一致",already_configured:"密码已设置，请刷新登录"}[err.message]||("设置失败："+err.message);
+   const k={weak_password:"auth.errWeak",password_mismatch:"auth.errMismatch",already_configured:"auth.errAlready"}[err.message];
    const tgt=err.message==="password_mismatch"?$("acf"):err.message==="weak_password"?$("apw"):null;
    $("asubbtn").disabled=false;
-   setAuthErr(msg,tgt);
+   if(k)setAuthErr(k,null,tgt);else setAuthErr("auth.errSetup",{msg:err.message},tgt);
    if(err.status===409)checkAuth();
   }
  }else if(auth.mode==="login"){
-  if(!pw){setAuthErr("请输入访问密码",$("apw"));return}
+  if(!pw){setAuthErr("auth.errEmpty",null,$("apw"));return}
   $("asubbtn").disabled=true;clearAuthErr();
   try{await api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})});enterApp()}
   catch(err){
@@ -1369,14 +1935,51 @@ $("aform").onsubmit=async e=>{
    else if(err.status===401){
     const rem=err.data&&err.data.remaining;
     $("asubbtn").disabled=false;
-    setAuthErr(rem!=null?`密码错误（剩余 ${rem} 次机会）`:"密码错误，请重试",$("apw"),true);
+    if(rem!=null)setAuthErr(rem===1?"auth.errRem1":"auth.errRemN",{n:rem},$("apw"),true);
+    else setAuthErr("auth.errWrong",null,$("apw"),true);
    }else if(err.status===409){checkAuth()}
-   else{$("asubbtn").disabled=false;setAuthErr("登录失败："+err.message)}
+   else{$("asubbtn").disabled=false;setAuthErr("auth.errLogin",{msg:err.message})}
   }
  }
 };
 
+/* ---------- apply language & sync ---------- */
+function applyLang(){
+ document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+ rebuildDateFmt();
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+ document.querySelectorAll("[data-i18n-title]").forEach(el=>el.title=t(el.dataset.i18nTitle));
+ for(const id of ["blang","alang"]){
+  const b=$(id);if(!b)continue;
+  b.textContent=t("lang.btn");b.setAttribute("aria-label",t("lang.switchAria"));b.title=t("lang.switchAria");
+ }
+ $("langseg")?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+ thLabel();paintSaveUi();paintStatus();paintLogPlaceholder();paintMods();
+ if(view)$("vt").textContent=t("nav."+view);
+ if(!auth.unlocked)paintAuthText();else updateTitle();
+ if(cat.started)doRender();else updSel();
+ if($("lb").open)showLb();
+ if(!$("mpick").hidden&&mf){modChecks();if(!mhash)$("mhash").textContent=mf.size>524288?t("mods.tooLarge"):t("mods.computing")}
+ $("xc").textContent=xfer.on?t("common.cancel"):t("common.close");
+}
+function setLang(nx,silent){
+ if(nx!=="zh"&&nx!=="en")return;
+ lang=nx;lsSet("ws.lang",nx);
+ applyLang();
+ if(!silent)toast(t("lang.toast"));
+}
+const toggleLang=()=>setLang(lang==="zh"?"en":"zh");
+$("blang").onclick=toggleLang;
+$("alang").onclick=toggleLang;
+$("langseg").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.l!==lang)setLang(b.dataset.l)};
+addEventListener("storage",e=>{
+ if(e.key==="color-scheme"){meta.content=e.newValue||"light dark";thLabel()}
+ if(e.key==="ws.lang"){lang=detectLang();applyLang()}
+});
+
 /* ---------- boot ---------- */
+applyLang();
 addEventListener("beforeunload",e=>{if(xfer.on||modBusy){e.preventDefault();e.returnValue=""}});
 document.body.classList.add("locked");
 checkAuth();
