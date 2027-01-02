@@ -1,5 +1,10 @@
 # zv1-mod-loader
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Shangjin-Xiao/zv1-mod-loader?color=green)](https://github.com/Shangjin-Xiao/zv1-mod-loader/releases)
+![Target: Sony ZV-1 (fw 2.01 CN)](https://img.shields.io/badge/Target-Sony%20ZV--1%20(fw%202.01%20CN)-black)
+![Tests: 18 Loader + 70 WiFiSync](https://img.shields.io/badge/Tests-18%20Loader%20%2B%2070%20WiFiSync-brightgreen)
+
 [English](README.md) | 简体中文
 
 面向 **Sony ZV-1（国行固件 v2.01）** 的 Fail-Closed `LD_PRELOAD` 自启加载器，用于将 **Mod Loader v2 (MLv2)** 送达至 `im.elf` 进程，并随仓内置 **WiFiSync ZV-1 (v6)** 纯原厂 Wi-Fi HTTP 传图与 `.mod` 插件管理 Mod。
@@ -19,6 +24,7 @@
 |---|---|---|
 | **MLv2 预加载器** | [`src/`](src/) | `17,816` 字节 ARMv7-A 软浮点共享库（`zv1_mlv2_loader.so`），内置进程门控、`.disable` 逃生开关、FAT12 安全的 3 次 `.fails` 熔断器、双阶段实证监听、18 项宿主机单测、离线 glibc 2.11.2 符号校验器及 `ZV1Hello.mod` 冒烟插件。 |
 | **WiFiSync ZV-1 (v6)** | [`mods/wifisync/`](mods/wifisync/README.md) | 零固件 Hook 的 SMOD v2 纯原厂 Wi-Fi HTTP 服务端（`0.0.0.0:8765`，总内存 `738.3 KiB`），复用相机自带「发送到智能手机」5 GHz 热点。支持浏览器浏览下载 JPG / ARW RAW / XAVC S MP4 视频（含 HTTP `Range` 拖动播放）、网页管理 `.mod` 插件、加盐 SHA-256 密码保护，附带 70 项宿主机 TCP 端到端测试。 |
+| **MenuTouchFull ZV-1 *(部分完成 / WIP)*** | [`mods/menutouchfull/`](mods/menutouchfull/README.md) | SMOD v2 + RLC1 全菜单、Fn 12 宫格、参数条与回放手势触屏插件（4 处 `libObj.so` 触控 Hook），附 26 项静态布局校验与 33 项 ARM Unicorn 仿真测试。**部分完成（Work in Progress）：** 可能存在错误或未覆盖界面。 |
 
 ## 安全边界与恢复机制
 
@@ -117,4 +123,3 @@ docs/
 - `mods/wifisync` 基于 **[AlphaPrism-dev/prism-mods](https://github.com/AlphaPrism-dev/prism-mods)** `WiFiSync`（`Copyright (c) 2026 ivica00`，MIT License，详见 [mods/wifisync/LICENSE.upstream](mods/wifisync/LICENSE.upstream)）适配改造。
 - 采用 **MIT License** 开源，完整上游版权声明与许可原文见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **本仓库不包含任何 Sony 原厂库、固件镜像、反编译输出或编译好的二进制产物**。交叉编译时请从你自己的相机提取 `libc-2.11.2.so`、`libpthread-2.11.2.so` 与 `ld-2.11.2.so`。
-- [`mods/menutouchfull/`](mods/menutouchfull/README.md) — **MenuTouchFull ZV-1**：全菜单、Fn 12 宫格、参数条与回放手势触屏增强插件（MIT，部分参考 ZAKE-Z）。

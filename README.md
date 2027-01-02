@@ -1,5 +1,10 @@
 # zv1-mod-loader
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Shangjin-Xiao/zv1-mod-loader?color=green)](https://github.com/Shangjin-Xiao/zv1-mod-loader/releases)
+![Target: Sony ZV-1 (fw 2.01 CN)](https://img.shields.io/badge/Target-Sony%20ZV--1%20(fw%202.01%20CN)-black)
+![Tests: 18 Loader + 70 WiFiSync](https://img.shields.io/badge/Tests-18%20Loader%20%2B%2070%20WiFiSync-brightgreen)
+
 English | [简体中文](README.zh-CN.md)
 
 A fail-closed, `LD_PRELOAD`-based delivery loader for **Mod Loader v2 (MLv2)** on the **Sony ZV-1 (CN, firmware v2.01)**, bundled with the **WiFiSync ZV-1 (v6)** native Wi-Fi HTTP media browser and `.mod` manager.
@@ -19,6 +24,7 @@ The loader injects into `im.elf` through the stock `/setting/mode/dmode` (`3p`) 
 |---|---|---|
 | **MLv2 preload loader** | [`src/`](src/) | `17,816`-byte ARMv7-A soft-float shared library (`zv1_mlv2_loader.so`) with process gating, `.disable` kill switch, 3-strike FAT12-safe `.fails` circuit breaker, two-phase proof watch, 18-case host test suite, offline glibc 2.11.2 symbol verifier, and `ZV1Hello.mod` smoke-test plugin. |
 | **WiFiSync ZV-1 (v6)** | [`mods/wifisync/`](mods/wifisync/README.md) | Hookless SMOD v2 native Wi-Fi HTTP server (`0.0.0.0:8765`, `738.3 KiB` total RAM) over Sony's built-in "Send to Smartphone" AP. Supports browsing and downloading JPG, ARW RAW, and XAVC S MP4 videos (with HTTP `Range` streaming), web `.mod` management, salted SHA-256 password protection, and a 70-case host TCP E2E suite. |
+| **MenuTouchFull ZV-1 *(Partial / WIP)*** | [`mods/menutouchfull/`](mods/menutouchfull/README.md) | SMOD v2 + RLC1 touch navigation plugin (4 `libObj.so` hooks) covering main menu, Fn 12-grid, belts, and playback gestures, with 26-check layout audit and 33-case ARM Unicorn suite. **Partial / Work in Progress:** may contain bugs or uncovered screens. |
 
 ## Safety and recovery
 
@@ -117,4 +123,3 @@ docs/
 - `mods/wifisync` is derived from **[AlphaPrism-dev/prism-mods](https://github.com/AlphaPrism-dev/prism-mods)** `WiFiSync` (`Copyright (c) 2026 ivica00`, MIT License; see [mods/wifisync/LICENSE.upstream](mods/wifisync/LICENSE.upstream)).
 - Licensed under the **MIT License**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream copyright and license text.
 - **No Sony proprietary files are included** in this repository (no firmware dumps, `.so` libraries, or compiled `core.bin`/`mlv2.req` binaries). Extract `libc-2.11.2.so`, `libpthread-2.11.2.so`, and `ld-2.11.2.so` from your own camera to cross-compile.
-- [`mods/menutouchfull/`](mods/menutouchfull/README.md) — **MenuTouchFull ZV-1**: Full-menu, Fn 12-grid, belt selector, and playback touch navigation plugin (MIT, partial reference to ZAKE-Z).
