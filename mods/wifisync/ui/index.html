@@ -47,6 +47,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;top:-999px;left:max(12px,env(safe-area-inset-left));z-index:100;padding:10px 16px;border-radius:8px;border:1px solid transparent;background:var(--ac);color:var(--aci);font-weight:600;font-size:14px;text-decoration:none;box-shadow:var(--sh-lg)}
+.skip:focus{top:max(12px,env(safe-area-inset-top))}
 
 /* layout */
 .rail{position:fixed;z-index:20;inset:auto 0 0 0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--rail);border-top:1px solid var(--ln)}
@@ -250,7 +252,8 @@ dialog::backdrop{background:rgba(11,12,14,.55);overscroll-behavior:contain}
 .mods .ic{width:34px;height:34px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ink2);flex:none}
 .mods .t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500;font-size:14px}.mods .t small{display:block;font-weight:400;color:var(--ink2);font:12px/1.4 var(--mono);margin-top:1px}
 .drop{display:grid;justify-items:center;gap:5px;padding:28px 16px;border:1px dashed var(--ln2);border-radius:9px;text-align:center;color:var(--ink2);cursor:pointer;margin-top:14px;transition:border-color .15s,background .15s}
-.drop:hover,.drop.ov{border-color:var(--ac);background:var(--ac-bg)}
+.drop:hover,.drop.ov,.drop:focus-within{border-color:var(--ac);background:var(--ac-bg)}
+.drop:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 .drop b{color:var(--ink);font-weight:550;font-size:14px}
 .drop svg.i{width:24px;height:24px;stroke-width:1.5;margin-bottom:2px}
 .chk{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:13px}
@@ -287,10 +290,18 @@ details.logd[open] .chev{rotate:90deg}
 .acard .aerr{min-height:20px;font-size:13px;color:var(--bad);margin:2px 0 12px;line-height:1.4}
 .acard .btn.pri{width:100%;height:40px;font-size:14px}
 .acard .ahint{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--ln);font-size:12px;color:var(--ink2);line-height:1.55}
-body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-events:none}
+body.locked .skip,body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-events:none}
 
+@media (pointer:coarse){
+ .conn,.btn,.savbtn,.langbtn,.seg button,input[type=text],input[type=password],.acard .btn.pri,#lb .vplay{min-height:44px;height:44px}
+ .langbtn{min-width:44px}
+ .ib{width:44px;height:44px}
+ #lb .nv{width:44px;min-height:56px}
+ .tab,.rail .lockbtn,details.logd>summary{min-height:44px}
+ .pk{right:0;top:0;width:44px;height:44px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media (forced-colors:active){.tile.sel{outline:3px solid Highlight}}
+@media (forced-colors:active){.tile.sel{outline:3px solid Highlight}.skip:focus,.drop:focus-within{outline:2px solid Highlight}}
 </style>
 </head>
 <body>
@@ -314,12 +325,13 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
 </svg>
 
+<a class="skip" href="#main" data-i18n="nav.skip">Skip to main content</a>
 <nav class="rail" data-i18n-aria="nav.rail" aria-label="Navigation">
  <div class="brand">WiFiSync<small id="rb">Sony ZV-1</small></div>
- <button class="tab" data-v="photos" aria-current="page"><svg class="i"><use href="#i-ph"/></svg><span data-i18n="nav.photos">Photos</span></button>
- <button class="tab" data-v="mods"><svg class="i"><use href="#i-md"/></svg><span data-i18n="nav.mods">Mods</span></button>
- <button class="tab" data-v="status"><svg class="i"><use href="#i-st"/></svg><span data-i18n="nav.status">Status</span></button>
- <button class="lockbtn" id="rlock" type="button"><svg class="i"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
+ <button class="tab" data-v="photos" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-ph"/></svg><span data-i18n="nav.photos">Photos</span></button>
+ <button class="tab" data-v="mods"><svg class="i" aria-hidden="true"><use href="#i-md"/></svg><span data-i18n="nav.mods">Mods</span></button>
+ <button class="tab" data-v="status"><svg class="i" aria-hidden="true"><use href="#i-st"/></svg><span data-i18n="nav.status">Status</span></button>
+ <button class="lockbtn" id="rlock" type="button"><svg class="i" aria-hidden="true"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
  <div class="foot" id="rf" data-i18n="foot.connecting">Connecting to camera…</div>
 </nav>
 
@@ -327,12 +339,12 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <header class="bar">
  <h1 id="vt" data-i18n="nav.photos">Photos</h1>
  <button class="conn" id="conn" type="button" data-i18n-title="conn.title" title="View camera status">Connecting</button>
- <button class="ib mlock" id="mlock" type="button" data-i18n-aria="nav.lock" data-i18n-title="nav.lock" aria-label="Lock / Sign Out" title="Lock / Sign Out"><svg class="i"><use href="#i-lk"/></svg></button>
+ <button class="ib mlock" id="mlock" type="button" data-i18n-aria="nav.lock" data-i18n-title="nav.lock" aria-label="Lock / Sign Out" title="Lock / Sign Out"><svg class="i" aria-hidden="true"><use href="#i-lk"/></svg></button>
  <button class="langbtn" id="blang" type="button" aria-label="切换到中文" title="切换到中文">中文</button>
- <button class="ib th" id="bth" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
+ <button class="ib th" id="bth" type="button"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 <section id="v-photos">
  <div class="tools">
   <div class="tools-g tools-f">
@@ -342,40 +354,40 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
    <span class="muted" id="pcount"></span>
   </div>
   <div class="tools-g tools-a">
-   <button class="savbtn" id="bsave" type="button" data-i18n-aria="save.btnAria" aria-label="Save options"><svg class="i"><use href="#i-fd"/></svg><span data-i18n="save.btnPrefix">Save</span><b id="savlb">Downloads</b></button>
-   <button class="ib" id="prel" type="button" data-i18n-aria="photos.reloadAria" aria-label="Reload memory card"><svg class="i"><use href="#i-re"/></svg></button>
+   <button class="savbtn" id="bsave" type="button" data-i18n-aria="save.btnAria" aria-label="Save options"><svg class="i" aria-hidden="true"><use href="#i-fd"/></svg><span data-i18n="save.btnPrefix">Save</span><b id="savlb">Downloads</b></button>
+   <button class="ib" id="prel" type="button" data-i18n-aria="photos.reloadAria" aria-label="Reload memory card"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg></button>
    <button class="btn" id="bsel" type="button" aria-pressed="false" data-i18n="photos.select">Select</button>
   </div>
  </div>
  <div id="gwrap"></div>
- <div class="more muted" id="pst"></div>
+ <div class="more muted" id="pst" aria-live="polite" aria-atomic="true"></div>
 </section>
 
 <section id="v-mods" hidden>
  <div class="boot" id="boot" hidden>
-  <svg class="i"><use href="#i-pw"/></svg>
+  <svg class="i" aria-hidden="true"><use href="#i-pw"/></svg>
   <div><h2 data-i18n="mods.bootTitle">Cold reboot required for mod changes</h2>
    <ol><li data-i18n="mods.bootStep1">Turn off the camera and wait for the LED to turn off</li><li data-i18n="mods.bootStep2">Remove the battery for ~10 seconds to power off completely</li><li data-i18n="mods.bootStep3">Reinsert the battery and power on to load the updated mods</li></ol></div>
-  <button class="ib x" id="bootx" type="button" data-i18n-aria="mods.bootClose" aria-label="Dismiss notice"><svg class="i"><use href="#i-x"/></svg></button>
+  <button class="ib x" id="bootx" type="button" data-i18n-aria="mods.bootClose" aria-label="Dismiss notice"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
  </div>
  <div class="two">
   <div class="panel">
    <div class="hdrow"><div class="t"><h2 data-i18n="mods.installedTitle">Installed Mods</h2><div class="muted" id="mdir" data-i18n="mods.waiting">Waiting…</div></div>
-   <button class="ib" id="mrel" type="button" data-i18n-aria="mods.refreshAria" aria-label="Refresh mods"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <button class="ib" id="mrel" type="button" data-i18n-aria="mods.refreshAria" aria-label="Refresh mods"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg></button></div>
    <ul class="mods" id="mlist"></ul>
    <p class="empty" id="mem" hidden style="padding:32px 0" data-i18n="mods.empty">No mods installed on the memory card.</p>
   </div>
   <div class="panel">
    <h2 data-i18n="mods.installTitle">Install Mod</h2>
    <div class="muted" data-i18n="mods.installDesc">The browser computes SHA-256 first; the camera verifies it before writing.</div>
-   <label class="drop" id="drop"><svg class="i"><use href="#i-up"/></svg><b data-i18n="mods.dropTitle">Choose or drop a .mod file</b><span style="font-size:12.5px" data-i18n="mods.dropSub">68 B to 512 KiB, SMOD v2 format</span>
+   <label class="drop" id="drop"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><b data-i18n="mods.dropTitle">Choose or drop a .mod file</b><span style="font-size:12.5px" data-i18n="mods.dropSub">68 B to 512 KiB, SMOD v2 format</span>
     <input type="file" id="mfile" accept=".mod" class="sr"></label>
    <div id="mpick" hidden>
     <div class="fld"><label for="mname" data-i18n="mods.filenameLabel">Filename</label><input type="text" id="mname" autocomplete="off" spellcheck="false"></div>
     <ul class="chk" id="mchk"></ul>
     <div class="fld"><label data-i18n="mods.shaLabel">SHA-256 (local)</label><div class="hash" id="mhash" data-i18n="mods.computing">Computing…</div></div>
     <div class="prog" id="mprog" hidden><i></i></div>
-    <div class="acts"><button class="btn" id="mcan" type="button" data-i18n="common.cancel">Cancel</button><button class="btn pri" id="mup" type="button" disabled><svg class="i"><use href="#i-up"/></svg><span data-i18n="mods.uploadBtn">Upload &amp; Verify</span></button></div>
+    <div class="acts"><button class="btn" id="mcan" type="button" data-i18n="common.cancel">Cancel</button><button class="btn pri" id="mup" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><span data-i18n="mods.uploadBtn">Upload &amp; Verify</span></button></div>
    </div>
   </div>
  </div>
@@ -385,7 +397,7 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
  <div class="two">
   <div class="panel">
    <div class="hdrow"><div class="t"><h2 data-i18n="status.camTitle">Camera Info</h2><div class="muted" id="stsub" data-i18n="status.connecting">Connecting…</div></div>
-   <button class="ib" id="strel" type="button" data-i18n-aria="status.refreshAria" aria-label="Refresh status"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <button class="ib" id="strel" type="button" data-i18n-aria="status.refreshAria" aria-label="Refresh status"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg></button></div>
    <dl class="kv" id="inkv"></dl>
   </div>
   <div>
@@ -407,17 +419,17 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
     <h2 data-i18n="status.secTitle">Access Security</h2>
     <div class="muted" data-i18n="status.secDesc">Locking requires your password to access Photos and Mods. If forgotten, select Reset Password in the camera's Mods menu.</div>
     <div class="acts" style="justify-content:flex-start;margin-top:14px">
-     <button class="btn" id="slock" type="button"><svg class="i"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
+     <button class="btn" id="slock" type="button"><svg class="i" aria-hidden="true"><use href="#i-lk"/></svg><span data-i18n="nav.lock">Lock / Sign Out</span></button>
     </div>
    </div>
    <div class="panel">
     <details class="logd" id="logd">
      <summary>
       <div class="t" style="flex:1;min-width:0"><h2 data-i18n="status.logTitle">Diagnostic Log</h2><div class="muted" data-i18n="status.logDesc">Expand to view recent camera logs</div></div>
-      <svg class="i chev"><use href="#i-r"/></svg>
+      <svg class="i chev" aria-hidden="true"><use href="#i-r"/></svg>
      </summary>
      <div style="display:flex;justify-content:flex-end;margin-top:12px">
-      <button class="btn" id="blog" type="button"><svg class="i"><use href="#i-re"/></svg><span data-i18n="status.logRefresh">Refresh Log</span></button>
+      <button class="btn" id="blog" type="button"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg><span data-i18n="status.logRefresh">Refresh Log</span></button>
      </div>
      <pre class="log" id="logp">Expand to load logs…</pre>
     </details>
@@ -437,35 +449,35 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
  <div class="selbar" id="sbar" hidden>
   <div class="c"><b id="sc">0 selected</b><span class="muted" id="ss"></span></div>
   <button class="btn" id="sall" type="button" data-i18n="photos.selectAll">Select All</button>
-  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg><span data-i18n="photos.saveOrig">Download</span></button>
-  <button class="ib" id="sx" type="button" data-i18n-aria="photos.clearSel" aria-label="Clear selection"><svg class="i"><use href="#i-x"/></svg></button>
+  <button class="btn pri" id="sdl" type="button"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg><span data-i18n="photos.saveOrig">Download</span></button>
+  <button class="ib" id="sx" type="button" data-i18n-aria="photos.clearSel" aria-label="Clear selection"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
  </div>
 </div>
 
 <dialog id="lb" closedby="any" aria-labelledby="lbn">
- <div class="lt"><div class="n" id="lbn"></div><button class="ib" id="lbx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="lt"><div class="n" id="lbn"></div><button class="ib" id="lbx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <div class="st" id="lbs"><img id="lbi" alt=""><video id="lbv" controls playsinline preload="metadata" hidden></video>
-  <button class="vplay" id="lbplay" type="button" hidden data-i18n-aria="lb.playAria" aria-label="Play video"><svg class="i"><use href="#i-play"/></svg><span data-i18n="lb.playBtn">Tap to play video</span></button>
+  <button class="vplay" id="lbplay" type="button" hidden data-i18n-aria="lb.playAria" aria-label="Play video"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="lb.playBtn">Tap to play video</span></button>
   <span class="spin" id="lbsp"></span>
-  <button class="nv p" id="lbp" type="button" data-i18n-aria="lb.prev" aria-label="Previous"><svg class="i"><use href="#i-l"/></svg></button>
-  <button class="nv x" id="lbq" type="button" data-i18n-aria="lb.next" aria-label="Next"><svg class="i"><use href="#i-r"/></svg></button></div>
+  <button class="nv p" id="lbp" type="button" data-i18n-aria="lb.prev" aria-label="Previous"><svg class="i" aria-hidden="true"><use href="#i-l"/></svg></button>
+  <button class="nv x" id="lbq" type="button" data-i18n-aria="lb.next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-r"/></svg></button></div>
  <div class="lbt"><div class="meta" id="lbm"></div>
   <button class="btn" id="lbo" type="button" data-i18n="lb.viewOrig">View Original</button>
   <button class="btn" id="lbk" type="button" aria-pressed="false" data-i18n="photos.select">Select</button>
-  <button class="btn pri" id="lbd" type="button"><svg class="i"><use href="#i-dl"/></svg><span data-i18n="lb.save">Save</span></button></div>
+  <button class="btn pri" id="lbd" type="button"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg><span data-i18n="lb.save">Save</span></button></div>
 </dialog>
 
 <dialog id="savedlg" closedby="any" aria-labelledby="svh">
- <div class="dh"><h1 id="svh" data-i18n="save.title">Save Method</h1><button class="ib" id="svx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="dh"><h1 id="svh" data-i18n="save.title">Save Method</h1><button class="ib" id="svx" type="button" data-i18n-aria="common.close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
  <div class="db">
-  <div class="opts" role="radiogroup" data-i18n-aria="save.groupAria" aria-label="Photo save method">
-   <button class="opt" id="op-dl" data-m="download" role="radio" aria-checked="true" type="button">
+  <div class="opts" id="saveopts" role="radiogroup" data-i18n-aria="save.groupAria" aria-label="Photo save method">
+   <button class="opt" id="op-dl" data-m="download" role="radio" aria-checked="true" tabindex="0" type="button">
     <span class="rd"></span><span class="tx"><b data-i18n="save.dlTitle">Browser Downloads</b><small data-i18n="save.dlDesc">Save to your browser's default Downloads folder. Works on all devices.</small></span>
    </button>
-   <button class="opt" id="op-dir" data-m="dir" role="radio" aria-checked="false" type="button">
+   <button class="opt" id="op-dir" data-m="dir" role="radio" aria-checked="false" tabindex="-1" type="button">
     <span class="rd"></span><span class="tx"><b data-i18n="save.dirTitle">Save to Folder</b><small id="op-dir-d" data-i18n="save.dirDesc">Write files directly to a local folder without repeated prompts.</small></span>
    </button>
-   <button class="opt" id="op-sh" data-m="share" role="radio" aria-checked="false" type="button">
+   <button class="opt" id="op-sh" data-m="share" role="radio" aria-checked="false" tabindex="-1" type="button">
     <span class="rd"></span><span class="tx"><b data-i18n="save.shTitle">System Share Sheet</b><small id="op-sh-d" data-i18n="save.shDesc">Open the system share sheet after download to save to Photos or AirDrop.</small></span>
    </button>
   </div>
@@ -488,11 +500,11 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <div id="auth" hidden>
  <div class="ath-bar">
   <button class="langbtn" id="alang" type="button" aria-label="切换到中文" title="切换到中文">中文</button>
-  <button class="ib th" id="ath" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
+  <button class="ib th" id="ath" type="button"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr" data-i18n="theme.toggle">Toggle theme</span></button>
  </div>
  <form class="acard" id="aform" novalidate>
   <div class="abrand">
-   <span class="aic"><svg class="i"><use href="#i-lk"/></svg></span>
+   <span class="aic"><svg class="i" aria-hidden="true"><use href="#i-lk"/></svg></span>
    <div><b>WiFiSync</b><small data-i18n="auth.brandSub">Sony ZV-1 · Local Access Protection</small></div>
   </div>
   <h2 id="atitle">Checking access…</h2>
@@ -519,12 +531,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const fmtB=n=>{n=+n||0;if(n<1024)return n+" B";const u=["KB","MB","GB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<2);return n.toFixed(n<10?1:0)+" "+u[i]};
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
-const ico=id=>`<svg class="i"><use href="#i-${id}"/></svg>`;
+const ico=id=>`<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const mimeOf=n=>/\.jpe?g$/i.test(n)?"image/jpeg":/\.mp4$/i.test(n)?"video/mp4":"application/octet-stream";
 
 /* ---------- i18n (en / zh, auto-detect with en fallback, manual toggle) ---------- */
 const I18N={
  en:{
+  "nav.skip":"Skip to main content",
   "nav.rail":"Navigation",
   "nav.photos":"Photos",
   "nav.mods":"Mods",
@@ -753,6 +766,7 @@ const I18N={
   "auth.errLogin":"Sign-in failed: {msg}"
  },
  zh:{
+  "nav.skip":"跳至主内容",
   "nav.rail":"功能导航",
   "nav.photos":"相册",
   "nav.mods":"插件",
@@ -1137,6 +1151,12 @@ const savePref={mode:"download",dir:null};
  if(m==="share"&&canShare)savePref.mode="share";
 }
 
+const saveRadios=()=>$("saveopts")?[...$("saveopts").querySelectorAll('[role="radio"]')]:[];
+function syncSaveTabIndex(focusTarget){
+ const rs=saveRadios();
+ const act=focusTarget&&!focusTarget.disabled?focusTarget:rs.find(r=>r.getAttribute("aria-checked")==="true"&&!r.disabled)||rs.find(r=>!r.disabled);
+ for(const r of rs)r.tabIndex=r===act?0:-1;
+}
 function paintSaveUi(){
  const lb=savePref.mode==="dir"&&savePref.dir?savePref.dir.name:savePref.mode==="share"?t("save.lbShare"):t("save.lbDl");
  $("savlb").textContent=lb;
@@ -1151,6 +1171,7 @@ function paintSaveUi(){
  else $("op-sh-d").textContent=t("save.shDesc");
  $("dirbar").hidden=!(savePref.mode==="dir"&&savePref.dir);
  if(savePref.dir)$("dirname").textContent=savePref.dir.name;
+ syncSaveTabIndex();
 }
 async function pickDir(){
  if(!canDir)return toast(t("save.toastDirUnsup"));
@@ -1174,12 +1195,52 @@ async function writeToDir(dir,blob,name){
  const wr=await fh.createWritable();
  await wr.write(blob);await wr.close();
 }
+function selectSaveOpt(btn,fromKey){
+ if(!btn||btn.disabled)return;
+ const m=btn.dataset.m;
+ if(m==="download"){
+  savePref.mode="download";lsSet("ws.saveMode","download");
+  paintSaveUi();
+  if(!fromKey){toast(t("save.toastDl"));$("savedlg").close()}
+ }else if(m==="dir"){
+  if(savePref.dir){
+   savePref.mode="dir";paintSaveUi();
+   if(!fromKey)$("savedlg").close();
+  }else if(fromKey){
+   for(const r of saveRadios())r.setAttribute("aria-checked",r===btn);
+   syncSaveTabIndex(btn);
+  }else{
+   pickDir();
+  }
+ }else if(m==="share"){
+  if(!canShare)return;
+  savePref.mode="share";lsSet("ws.saveMode","share");
+  paintSaveUi();
+  if(!fromKey){toast(t("save.toastShare"));$("savedlg").close()}
+ }
+}
 $("bsave").onclick=()=>{paintSaveUi();$("savedlg").showModal()};
 $("svx").onclick=()=>$("savedlg").close();
-$("op-dl").onclick=()=>{savePref.mode="download";lsSet("ws.saveMode","download");paintSaveUi();toast(t("save.toastDl"));$("savedlg").close()};
-$("op-dir").onclick=async()=>{if(savePref.dir){savePref.mode="dir";paintSaveUi();$("savedlg").close()}else await pickDir()};
+$("op-dl").onclick=()=>selectSaveOpt($("op-dl"),false);
+$("op-dir").onclick=()=>selectSaveOpt($("op-dir"),false);
 $("dirpick").onclick=pickDir;
-$("op-sh").onclick=()=>{if(!canShare)return;savePref.mode="share";lsSet("ws.saveMode","share");paintSaveUi();toast(t("save.toastShare"));$("savedlg").close()};
+$("op-sh").onclick=()=>selectSaveOpt($("op-sh"),false);
+$("saveopts").addEventListener("keydown",e=>{
+ const k=e.key;
+ if(!["ArrowDown","ArrowRight","ArrowUp","ArrowLeft","Home","End"].includes(k))return;
+ const en=saveRadios().filter(r=>!r.disabled);
+ if(!en.length)return;
+ e.preventDefault();
+ const cur=en.indexOf(document.activeElement);
+ let idx=cur>=0?cur:en.findIndex(r=>r.tabIndex===0);
+ if(k==="Home")idx=0;
+ else if(k==="End")idx=en.length-1;
+ else if(k==="ArrowDown"||k==="ArrowRight")idx=(idx+1)%en.length;
+ else idx=(idx-1+en.length)%en.length;
+ const next=en[idx];
+ selectSaveOpt(next,true);
+ next.focus();
+});
 
 /* ---------- navigation ---------- */
 const views=["photos","mods","status"];
