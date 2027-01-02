@@ -99,3 +99,7 @@ Expected verification output:
 - [docs/RUNBOOK.md](docs/RUNBOOK.md) / [docs/RUNBOOK.zh-CN.md](docs/RUNBOOK.zh-CN.md) — Stage 0–2 field runbook, `LD_BIND_NOW=1` rehearsal gate, and Rollback A/B
 - [docs/HASHES.md](docs/HASHES.md) — Expected SHA-256 checksums
 - [docs/HARDWARE-VERIFICATION.md](docs/HARDWARE-VERIFICATION.md) — Sanitized on-camera verification evidence
+
+## Bundled MIT Mods
+
+- [`mods/wifisync/`](mods/wifisync/README.md) — **WiFiSync ZV-1 (v6)**: Native Wi-Fi HTTP photo/RAW/MP4 video browser, `.mod` manager, and salted SHA-256 password protection (MIT, derived from AlphaPrism WiFiSync).

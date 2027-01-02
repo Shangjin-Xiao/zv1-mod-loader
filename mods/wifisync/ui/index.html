@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")||"light dark"}catch(e){}</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
+<title>WiFiSync · ZV-1</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0c0e);
+--rail:light-dark(#fafafa,#0f1115);
+--sf:light-dark(#ffffff,#121418);
+--sf2:light-dark(#f4f5f7,#1a1d24);
+--ln:light-dark(#e6e8ec,#232730);
+--ln2:light-dark(#cfd4dc,#343a46);
+--ink:light-dark(#14171c,#eceff4);
+--ink2:light-dark(#666e7a,#8a93a2);
+--ac:light-dark(#2451b8,#7ca2ff);
+--aci:light-dark(#ffffff,#0a1020);
+--ac-bg:light-dark(#eef3fc,#162038);
+--ok:light-dark(#23724d,#5cc491);
+--warn:light-dark(#8f570c,#dfa454);
+--warn-bg:light-dark(#fcf6ec,#1f180e);
+--warn-ln:light-dark(#ecd7b3,#443218);
+--bad:light-dark(#b8373b,#ea6c70);
+--sh:light-dark(0 1px 2px rgba(20,23,28,.04),0 1px 2px rgba(0,0,0,.35));
+--sh-lg:light-dark(0 12px 32px rgba(20,23,28,.08),0 16px 40px rgba(0,0,0,.55));
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+--nav:60px}
+:root:has(>head>meta[name=color-scheme][content=dark]){color-scheme:dark}
+:root:has(>head>meta[name=color-scheme][content=light]){color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;accent-color:var(--ac)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 var(--f);-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* layout */
+.rail{position:fixed;z-index:20;inset:auto 0 0 0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--rail);border-top:1px solid var(--ln)}
+.rail .brand,.rail .foot,.rail .lockbtn{display:none}
+.bar .mlock{display:grid}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--ink2);transition:color .15s,background .15s}
+.tab[aria-current=page]{color:var(--ac);font-weight:600}
+.col{min-height:100dvh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px)}
+.bar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.bar h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:8px;font-size:12.5px;color:var(--ink2);background:var(--sf);border:1px solid var(--ln);transition:border-color .15s,color .15s}
+.conn:hover{border-color:var(--ln2);color:var(--ink)}
+.conn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink2)}
+.conn.on::before{background:var(--ok)}.conn.off::before{background:var(--bad)}
+.ib{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);transition:background .15s,color .15s}
+.ib:hover{background:var(--sf2);color:var(--ink)}
+.ib:active,.btn:active{transform:scale(.98)}
+.th .sun{display:none}
+:root:has(>head>meta[content=dark]) .th .sun{display:block}:root:has(>head>meta[content=dark]) .th .moon{display:none}
+@media (prefers-color-scheme:dark){:root:not(:has(>head>meta[content=light])) .th .sun{display:block}:root:not(:has(>head>meta[content=light])) .th .moon{display:none}}
+main{padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+@media (min-width:880px){
+ :root{--nav:0px}
+ .rail{inset:0 auto 0 0;width:228px;height:auto;flex-direction:column;padding:24px 14px 18px;border-top:0;border-right:1px solid var(--ln);gap:2px}
+ .rail .brand{display:block;padding:2px 10px 24px;font-weight:650;font-size:16.5px;letter-spacing:-.025em;line-height:1.25}
+ .rail .brand small{display:block;margin-top:3px;font-weight:400;font-size:12px;color:var(--ink2);letter-spacing:.01em}
+ .rail .foot{display:block;margin-top:auto;padding:14px 10px 2px;border-top:1px solid var(--ln);font-size:12px;color:var(--ink2);line-height:1.7}
+ .rail .foot b{display:block;color:var(--ink);font-weight:550;margin-bottom:1px}
+ .rail .lockbtn{display:flex;align-items:center;gap:11px;width:100%;margin-top:auto;margin-bottom:8px;padding:9px 11px;border-radius:8px;font-size:13.5px;color:var(--ink2);transition:background .15s,color .15s}
+ .rail .lockbtn:hover{background:var(--sf2);color:var(--ink)}
+ .rail .lockbtn+.foot{margin-top:0}
+ .bar .mlock{display:none}
+ .tab{flex:none;flex-direction:row;justify-content:flex-start;gap:11px;padding:9px 11px;border-radius:8px;font-size:14px}
+ .tab:hover{background:var(--sf2);color:var(--ink)}
+ .tab[aria-current=page]{background:var(--ac-bg);color:var(--ac)}
+ .col{margin-left:228px;padding-bottom:28px}
+ .bar{padding:14px 32px}.bar h1{font-size:20px}
+ main{padding:20px 32px 48px}
+}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);font-weight:500;font-size:13.5px;white-space:nowrap;transition:border-color .15s,background .15s,transform .12s}
+.btn:hover{border-color:var(--ln2);background:var(--sf2)}
+.btn.pri{background:var(--ac);color:var(--aci);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.06);background:var(--ac)}
+.btn.dan{color:var(--bad)}
+.btn.dan:hover{border-color:color-mix(in srgb,var(--bad) 45%,var(--ln));background:color-mix(in srgb,var(--bad) 6%,var(--sf))}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:none;transform:none}
+.btn svg.i{width:16px;height:16px}
+.seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln)}
+.seg button{height:28px;padding:0 12px;border-radius:6px;font-size:13px;color:var(--ink2);transition:color .15s,background .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);font-weight:550;box-shadow:var(--sh)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 16px}
+.tools .sp{flex:1}
+.muted{color:var(--ink2);font-size:13px}
+.savbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);font-size:13px;color:var(--ink2);transition:border-color .15s,color .15s}
+.savbtn:hover{border-color:var(--ln2);color:var(--ink)}
+.savbtn b{color:var(--ink);font-weight:500;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savbtn svg.i{width:15px;height:15px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:20px}
+.panel+.panel{margin-top:16px}
+h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+.prog{height:4px;border-radius:2px;background:var(--sf2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ac);border-radius:2px;transition:width .18s}
+input[type=text],input[type=password]{width:100%;height:38px;padding:0 11px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);transition:border-color .15s}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--ac)}
+input:focus-visible{outline-offset:0}
+
+/* photos */
+.grp{display:flex;align-items:baseline;gap:8px;margin:24px 0 10px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+.grp:first-child{margin-top:2px}
+.grp span{font-weight:400;font-size:12.5px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}}
+.tile{position:relative;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:var(--sf2);content-visibility:auto;contain-intrinsic-size:auto 110px}
+.tile .op{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .22s,transform .18s}
+.tile img.ld{opacity:1}
+.tile .ph{position:absolute;inset:0;display:grid;place-items:center;font:500 11px/1 var(--mono);color:var(--ink2);letter-spacing:.06em}
+.tile .ply{position:absolute;left:50%;top:50%;translate:-50% -50%;width:30px;height:30px;border-radius:50%;background:rgba(11,12,14,.58);border:1px solid rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tile .ply svg{width:13px;height:13px;margin-left:1px}
+.tile .tag{position:absolute;left:6px;bottom:6px;padding:1px 5px;border-radius:3px;font:600 10px/15px var(--mono);background:rgba(11,12,14,.72);color:#fff;pointer-events:none;letter-spacing:.04em}
+.tile .lk{position:absolute;left:6px;top:6px;width:19px;height:19px;border-radius:4px;background:rgba(11,12,14,.68);color:#fff;display:grid;place-items:center;pointer-events:none}
+.tile .lk svg{width:11px;height:11px}
+.pk{position:absolute;right:3px;top:3px;width:30px;height:30px;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.pk::before{content:"";width:19px;height:19px;border-radius:50%;border:1.8px solid #fff;background:rgba(0,0,0,.22);box-shadow:0 0 2px rgba(0,0,0,.45)}
+.selmode .pk,.tile:hover .pk,.pk:focus-visible{opacity:1}
+@media (hover:none){.pk{opacity:.82}}
+.tile.sel img{transform:scale(.91)}
+.tile.sel{background:var(--ac-bg)}
+.tile.sel::after{content:"";position:absolute;inset:6px;pointer-events:none;--c:var(--ac);background:
+linear-gradient(var(--c) 0 0) 0 0/12px 2px,linear-gradient(var(--c) 0 0) 0 0/2px 12px,
+linear-gradient(var(--c) 0 0) 100% 0/12px 2px,linear-gradient(var(--c) 0 0) 100% 0/2px 12px,
+linear-gradient(var(--c) 0 0) 0 100%/12px 2px,linear-gradient(var(--c) 0 0) 0 100%/2px 12px,
+linear-gradient(var(--c) 0 0) 100% 100%/12px 2px,linear-gradient(var(--c) 0 0) 100% 100%/2px 12px;background-repeat:no-repeat}
+.tile.sel .pk{opacity:1}
+.tile.sel .pk::before{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.8' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat;border-color:var(--ac)}
+.more{padding:24px 0;text-align:center}
+.empty{padding:56px 16px;text-align:center;color:var(--ink2)}
+.empty svg.i{width:34px;height:34px;stroke-width:1.3;margin-bottom:8px;opacity:.7}
+
+/* dock */
+.dock{position:fixed;z-index:18;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto;background:var(--sf);border:1px solid var(--ln);border-radius:10px;box-shadow:var(--sh-lg);padding:10px 12px 10px 14px}
+@media (min-width:880px){.dock{left:auto;right:32px;bottom:24px;width:430px}}
+.selbar{display:flex;align-items:center;gap:8px}
+.selbar .c{flex:1;font-size:13px;line-height:1.35}.selbar .c b{display:block;font-size:14px;font-weight:600}
+.xf{display:grid;gap:8px}
+.xf .r{display:flex;align-items:center;gap:8px;font-size:13px}
+.xf .r .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xf .r b{font-weight:600}
+.xf .acts{margin-top:2px;justify-content:flex-start}
+
+/* dialogs */
+dialog{border:1px solid var(--ln);padding:0;color:var(--ink);background:var(--sf);border-radius:12px;max-width:min(480px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 32px);box-shadow:var(--sh-lg)}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:rgba(11,12,14,.55);overscroll-behavior:contain}
+.dh{display:flex;align-items:center;gap:8px;padding:16px 14px 8px 20px}
+.dh h1{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.db{padding:6px 20px 20px;overflow:auto}
+.fld{display:grid;gap:6px;margin:12px 0}.fld label{font-size:13px;color:var(--ink2)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+
+/* save mode picker */
+.opts{display:grid;gap:8px;margin:10px 0 14px}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;border:1px solid var(--ln);border-radius:9px;text-align:left;background:var(--sf);transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--ln2);background:var(--sf2)}
+.opt[aria-checked=true]{border-color:var(--ac);background:var(--ac-bg)}
+.opt:disabled{opacity:.48;cursor:not-allowed}
+.opt .rd{width:16px;height:16px;margin-top:3px;border-radius:50%;border:1.6px solid var(--ln2);flex:none;display:grid;place-items:center}
+.opt[aria-checked=true] .rd{border-color:var(--ac)}
+.opt[aria-checked=true] .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.opt .tx{flex:1;min-width:0}
+.opt .tx b{display:block;font-size:14px;font-weight:550;color:var(--ink)}
+.opt .tx small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.dirbar{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ln)}
+.dirbar span{flex:1;min-width:0;font:12.5px/1.4 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* lightbox */
+#lb{border:0;max-width:none;max-height:none;width:100vw;height:100dvh;border-radius:0;background:#07080a;color:#eef1f6;box-shadow:none}
+#lb[open]{display:grid;grid-template-rows:auto 1fr auto}
+#lb::backdrop{background:#07080a}
+#lb .lt,#lb .lbt{display:flex;align-items:center;gap:8px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+#lb .lt{padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid rgba(255,255,255,.07)}
+#lb .lbt{padding-bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.07)}
+#lb .lt .n{flex:1;min-width:0;font-weight:550;display:flex;flex-direction:column;gap:1px}
+#lb .lt .n .top{display:inline-flex;align-items:center;gap:6px;font-size:14.5px}
+#lb .lt .n .top svg.i{width:14px;height:14px;opacity:.75}
+#lb .lt .n small{font-weight:400;color:#939cab;font-size:12px;font-family:var(--mono)}
+#lb .ib{color:#cfd5de}#lb .ib:hover{background:rgba(255,255,255,.1)}
+#lb .st{position:relative;overflow:hidden;display:grid;place-items:center;touch-action:pan-y pinch-zoom}
+#lb .st img,#lb .st video{max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:default;pointer-events:auto}
+#lb .st video{background:#000}
+#lb .vplay{position:absolute;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:rgba(11,12,14,.76);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:14px;font-weight:550;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,transform .12s}
+#lb .vplay:hover{background:rgba(11,12,14,.9)}
+#lb .vplay:active{transform:scale(.97)}
+#lb .vplay svg.i{width:16px;height:16px}
+#lb .nv{position:absolute;top:50%;translate:0 -50%;width:42px;height:56px;border-radius:8px;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.08)}
+#lb .nv:hover{background:rgba(0,0,0,.72)}#lb .nv.p{left:12px}#lb .nv.x{right:12px}
+#lb .meta{flex:1;min-width:0;font-size:12.5px;color:#9aa3b2;line-height:1.45}
+#lb .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#eef1f6}
+#lb .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24)}
+#lb .btn.pri{background:#eef1f6;color:#0b0c0e;border-color:transparent}
+#lb .btn.pri:hover{background:#ffffff}
+#lb .btn[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:transparent}
+.spin{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sp .75s linear infinite;position:absolute;pointer-events:none}
+@keyframes sp{to{rotate:360deg}}
+
+/* toast */
+#toast{position:fixed;z-index:50;left:50%;translate:-50% 0;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);background:var(--ink);color:var(--bg);padding:8px 15px;border-radius:8px;font-size:13.5px;max-width:calc(100vw - 32px);box-shadow:var(--sh-lg);transition:opacity .18s,translate .18s;opacity:0;pointer-events:none}
+#toast.on{opacity:1;translate:-50% -4px}
+
+/* two-col sections */
+.two{display:grid;gap:16px;max-width:1040px}
+@media (min-width:1060px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.note{font-size:12.5px;color:var(--ink2);margin:12px 0 0;line-height:1.65}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+
+/* mods */
+.boot{display:flex;gap:12px;border-radius:10px;padding:15px 16px;margin-bottom:16px;max-width:1040px;background:var(--warn-bg);border:1px solid var(--warn-ln)}
+.boot svg.i{color:var(--warn);width:20px;height:20px;margin-top:2px}
+.boot h2{margin-bottom:4px;font-size:14.5px}
+.boot ol{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--ink)}
+.boot .x{margin-left:auto;align-self:flex-start}
+.mods{list-style:none;margin:12px 0 0;padding:0}
+.mods li{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--ln)}
+.mods .ic{width:34px;height:34px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ink2);flex:none}
+.mods .t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500;font-size:14px}.mods .t small{display:block;font-weight:400;color:var(--ink2);font:12px/1.4 var(--mono);margin-top:1px}
+.drop{display:grid;justify-items:center;gap:5px;padding:28px 16px;border:1px dashed var(--ln2);border-radius:9px;text-align:center;color:var(--ink2);cursor:pointer;margin-top:14px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.ov{border-color:var(--ac);background:var(--ac-bg)}
+.drop b{color:var(--ink);font-weight:550;font-size:14px}
+.drop svg.i{width:24px;height:24px;stroke-width:1.5;margin-bottom:2px}
+.chk{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:13px}
+.chk li{display:flex;gap:8px;align-items:center}
+.chk svg.i{width:15px;height:15px}
+.hash{font:12px/1.55 var(--mono);overflow-wrap:anywhere;background:var(--sf2);border:1px solid var(--ln);padding:8px 10px;border-radius:7px;user-select:all}
+
+/* status */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:0;font-size:13.5px;margin:10px 0 0}
+.kv dt,.kv dd{padding:8px 0;border-top:1px solid var(--ln)}
+.kv dt:first-of-type,.kv dd:first-of-type{border-top:0}
+.kv dt{color:var(--ink2);padding-right:16px}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px}
+.kv dd.txt{font-family:var(--f);font-size:13.5px}
+pre.log{margin:12px 0 0;max-height:42vh;overflow:auto;padding:12px 13px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln);font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.hdrow{display:flex;align-items:center;gap:8px}.hdrow .t{flex:1;min-width:0}
+details.logd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+details.logd>summary::-webkit-details-marker{display:none}
+details.logd .chev{transition:rotate .18s;color:var(--ink2)}
+details.logd[open] .chev{rotate:90deg}
+
+/* auth gate */
+#auth{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:var(--bg)}
+#auth .ath{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+.acard{width:min(368px,100%);background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:28px 24px 24px;box-shadow:var(--sh-lg)}
+.abrand{display:flex;align-items:center;gap:9px;margin-bottom:20px;color:var(--ink)}
+.abrand .aic{width:32px;height:32px;border-radius:8px;background:var(--ac-bg);color:var(--ac);display:grid;place-items:center;flex:none}
+.abrand .aic svg.i{width:17px;height:17px}
+.abrand b{display:block;font-size:15.5px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.abrand small{display:block;font-size:12px;color:var(--ink2);margin-top:1px}
+.acard h2{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
+.acard .asub{font-size:13.5px;color:var(--ink2);margin:0 0 18px;line-height:1.55}
+.acard .fld{margin:0 0 12px}
+.acard .aerr{min-height:20px;font-size:13px;color:var(--bad);margin:2px 0 12px;line-height:1.4}
+.acard .btn.pri{width:100%;height:40px;font-size:14px}
+.acard .ahint{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--ln);font-size:12px;color:var(--ink2);line-height:1.55}
+body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (forced-colors:active){.tile.sel{outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ph" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></symbol>
+<symbol id="i-md" viewBox="0 0 24 24"><path d="M9 3h6v3a2 2 0 1 0 4 0h2v6h-3a2 2 0 1 0 0 4h3v5H3V6h6z"/></symbol>
+<symbol id="i-st" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V9m-5 5 5-5 5 5M5 4h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-tr" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/></symbol>
+<symbol id="i-fd" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-lk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-re" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.6M20 4v4.6h-4.6"/></symbol>
+<symbol id="i-pw" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav class="rail" aria-label="功能导航">
+ <div class="brand">WiFiSync<small id="rb">Sony ZV-1</small></div>
+ <button class="tab" data-v="photos" aria-current="page"><svg class="i"><use href="#i-ph"/></svg>相册</button>
+ <button class="tab" data-v="mods"><svg class="i"><use href="#i-md"/></svg>插件</button>
+ <button class="tab" data-v="status"><svg class="i"><use href="#i-st"/></svg>状态</button>
+ <button class="lockbtn" id="rlock" type="button"><svg class="i"><use href="#i-lk"/></svg>锁定 / 退出登录</button>
+ <div class="foot" id="rf">正在连接相机…</div>
+</nav>
+
+<div class="col">
+<header class="bar">
+ <h1 id="vt">相册</h1>
+ <button class="conn" id="conn" type="button" title="查看相机状态">连接中</button>
+ <button class="ib mlock" id="mlock" type="button" aria-label="锁定 / 退出登录" title="锁定 / 退出登录"><svg class="i"><use href="#i-lk"/></svg></button>
+ <button class="ib th" id="bth" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr">切换深浅色</span></button>
+</header>
+
+<main>
+<section id="v-photos">
+ <div class="tools">
+  <div class="seg" id="flt" role="group" aria-label="文件类型">
+   <button data-f="" aria-pressed="true">全部</button><button data-f="JPG" aria-pressed="false">JPG</button><button data-f="ARW" aria-pressed="false">RAW</button><button data-f="MP4" aria-pressed="false">视频</button>
+  </div>
+  <span class="muted" id="pcount"></span>
+  <span class="sp"></span>
+  <button class="savbtn" id="bsave" type="button" aria-label="设置保存方式"><svg class="i"><use href="#i-fd"/></svg><span>保存</span><b id="savlb">默认下载</b></button>
+  <button class="ib" id="prel" type="button" aria-label="重新读取存储卡"><svg class="i"><use href="#i-re"/></svg></button>
+  <button class="btn" id="bsel" type="button" aria-pressed="false">选择</button>
+ </div>
+ <div id="gwrap"></div>
+ <div class="more muted" id="pst"></div>
+</section>
+
+<section id="v-mods" hidden>
+ <div class="boot" id="boot" hidden>
+  <svg class="i"><use href="#i-pw"/></svg>
+  <div><h2>插件变更需冷启动后生效</h2>
+   <ol><li>关闭相机电源，等待指示灯熄灭</li><li>取出电池约 10 秒以彻底断电</li><li>装回电池并开机，新插件随即加载</li></ol></div>
+  <button class="ib x" id="bootx" type="button" aria-label="收起提示"><svg class="i"><use href="#i-x"/></svg></button>
+ </div>
+ <div class="two">
+  <div class="panel">
+   <div class="hdrow"><div class="t"><h2>已安装插件</h2><div class="muted" id="mdir">等待读取</div></div>
+   <button class="ib" id="mrel" type="button" aria-label="刷新插件列表"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <ul class="mods" id="mlist"></ul>
+   <p class="empty" id="mem" hidden style="padding:32px 0">存储卡上还没有插件。</p>
+  </div>
+  <div class="panel">
+   <h2>安装插件</h2>
+   <div class="muted">浏览器先计算 SHA-256，相机收到后再次校验，一致后写入。</div>
+   <label class="drop" id="drop"><svg class="i"><use href="#i-up"/></svg><b>选择或拖入 .mod 文件</b><span style="font-size:12.5px">68 B 至 512 KiB，须为 SMOD v2 格式</span>
+    <input type="file" id="mfile" accept=".mod" class="sr"></label>
+   <div id="mpick" hidden>
+    <div class="fld"><label for="mname">安装文件名</label><input type="text" id="mname" autocomplete="off" spellcheck="false"></div>
+    <ul class="chk" id="mchk"></ul>
+    <div class="fld"><label>SHA-256（本机计算）</label><div class="hash" id="mhash">计算中…</div></div>
+    <div class="prog" id="mprog" hidden><i></i></div>
+    <div class="acts"><button class="btn" id="mcan" type="button">取消</button><button class="btn pri" id="mup" type="button" disabled><svg class="i"><use href="#i-up"/></svg>上传并校验</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-status" hidden>
+ <div class="two">
+  <div class="panel">
+   <div class="hdrow"><div class="t"><h2>相机信息</h2><div class="muted" id="stsub">正在连接…</div></div>
+   <button class="ib" id="strel" type="button" aria-label="刷新状态"><svg class="i"><use href="#i-re"/></svg></button></div>
+   <dl class="kv" id="inkv"></dl>
+  </div>
+  <div>
+   <div class="panel">
+    <h2>外观</h2>
+    <div class="muted">切换页面浅色、深色或跟随系统外观。</div>
+    <div class="seg" id="thseg" role="group" aria-label="外观主题" style="margin-top:14px">
+     <button data-t="light dark" aria-pressed="true">跟随系统</button><button data-t="light" aria-pressed="false">浅色</button><button data-t="dark" aria-pressed="false">深色</button>
+    </div>
+   </div>
+   <div class="panel">
+    <h2>访问安全</h2>
+    <div class="muted">锁定后需重新输入密码才可访问相册与插件管理。忘记密码请在相机插件菜单选择 Reset Password。</div>
+    <div class="acts" style="justify-content:flex-start;margin-top:14px">
+     <button class="btn" id="slock" type="button"><svg class="i"><use href="#i-lk"/></svg>锁定 / 退出登录</button>
+    </div>
+   </div>
+   <div class="panel">
+    <details class="logd" id="logd">
+     <summary>
+      <div class="t" style="flex:1;min-width:0"><h2>诊断日志</h2><div class="muted">展开查看相机最近运行日志</div></div>
+      <svg class="i chev"><use href="#i-r"/></svg>
+     </summary>
+     <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="blog" type="button"><svg class="i"><use href="#i-re"/></svg>刷新日志</button>
+     </div>
+     <pre class="log" id="logp">点击展开自动读取…</pre>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+</div>
+
+<div class="dock">
+ <div class="xf" id="xf" hidden>
+  <div class="r"><span class="t"><b id="xt"></b> <span class="muted" id="xn"></span></span><span class="muted" id="xs"></span><button class="btn" id="xc" type="button">取消</button></div>
+  <div class="prog"><i id="xb"></i></div>
+  <div class="acts" id="xsh" hidden><button class="btn pri" id="xshgo" type="button">打开系统分享</button><button class="btn" id="xshdl" type="button">改为逐个下载</button></div>
+ </div>
+ <div class="selbar" id="sbar" hidden>
+  <div class="c"><b id="sc">已选 0 个</b><span class="muted" id="ss"></span></div>
+  <button class="btn" id="sall" type="button">全选</button>
+  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg>保存原图</button>
+  <button class="ib" id="sx" type="button" aria-label="取消选择"><svg class="i"><use href="#i-x"/></svg></button>
+ </div>
+</div>
+
+<dialog id="lb" closedby="any" aria-labelledby="lbn">
+ <div class="lt"><div class="n" id="lbn"></div><button class="ib" id="lbx" type="button" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="st" id="lbs"><img id="lbi" alt=""><video id="lbv" controls playsinline preload="metadata" hidden></video>
+  <button class="vplay" id="lbplay" type="button" hidden aria-label="播放视频"><svg class="i"><use href="#i-play"/></svg><span>点击播放视频</span></button>
+  <span class="spin" id="lbsp"></span>
+  <button class="nv p" id="lbp" type="button" aria-label="上一张"><svg class="i"><use href="#i-l"/></svg></button>
+  <button class="nv x" id="lbq" type="button" aria-label="下一张"><svg class="i"><use href="#i-r"/></svg></button></div>
+ <div class="lbt"><div class="meta" id="lbm"></div>
+  <button class="btn" id="lbo" type="button">查看原图</button>
+  <button class="btn" id="lbk" type="button" aria-pressed="false">选择</button>
+  <button class="btn pri" id="lbd" type="button"><svg class="i"><use href="#i-dl"/></svg>保存</button></div>
+</dialog>
+
+<dialog id="savedlg" closedby="any" aria-labelledby="svh">
+ <div class="dh"><h1 id="svh">保存方式</h1><button class="ib" id="svx" type="button" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="db">
+  <div class="opts" role="radiogroup" aria-label="照片保存方式">
+   <button class="opt" id="op-dl" data-m="download" role="radio" aria-checked="true" type="button">
+    <span class="rd"></span><span class="tx"><b>浏览器逐个下载</b><small>存至浏览器默认下载目录，所有设备可用。</small></span>
+   </button>
+   <button class="opt" id="op-dir" data-m="dir" role="radio" aria-checked="false" type="button">
+    <span class="rd"></span><span class="tx"><b>写入指定文件夹</b><small id="op-dir-d">选择本地目录后直接写入，批量导出无反复弹窗。</small></span>
+   </button>
+   <button class="opt" id="op-sh" data-m="share" role="radio" aria-checked="false" type="button">
+    <span class="rd"></span><span class="tx"><b>系统分享面板</b><small id="op-sh-d">下载后唤起系统分享，可直接存至相册或隔空投送。</small></span>
+   </button>
+  </div>
+  <div class="dirbar" id="dirbar" hidden>
+   <span id="dirname"></span>
+   <button class="btn" id="dirpick" type="button">更换文件夹</button>
+  </div>
+  <p class="note">在 iPhone 或 iPad 上，也可点开照片后选择「查看原图」，再长按图片点「存储到照片」。</p>
+ </div>
+</dialog>
+
+<dialog id="cfm" aria-labelledby="cfh">
+ <form method="dialog" class="db" style="padding-top:20px">
+  <h1 id="cfh" style="font-size:16px;font-weight:600;margin:0 0 6px"></h1>
+  <p id="cfp" class="muted" style="margin:0;font-size:13.5px;line-height:1.6"></p>
+  <div class="acts"><button class="btn" value="" autofocus>取消</button><button class="btn pri" id="cfo" value="ok"></button></div>
+ </form>
+</dialog>
+
+<div id="auth" hidden>
+ <button class="ib th ath" id="ath" type="button"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg><span class="sr">切换深浅色</span></button>
+ <form class="acard" id="aform" novalidate>
+  <div class="abrand">
+   <span class="aic"><svg class="i"><use href="#i-lk"/></svg></span>
+   <div><b>WiFiSync</b><small>Sony ZV-1 · 局域网访问保护</small></div>
+  </div>
+  <h2 id="atitle">正在验证…</h2>
+  <p class="asub" id="asub">正在连接相机检查访问状态。</p>
+  <div id="afields" hidden>
+   <div class="fld"><label for="apw" id="apwl">访问密码</label><input type="password" id="apw" autocomplete="current-password" minlength="4" maxlength="64" required></div>
+   <div class="fld" id="acfw" hidden><label for="acf">确认密码</label><input type="password" id="acf" autocomplete="new-password" minlength="4" maxlength="64"></div>
+   <div class="aerr" id="aerr" role="alert"></div>
+   <button class="btn pri" id="asubbtn" type="submit">解锁</button>
+  </div>
+  <p class="ahint" id="ahint" hidden>忘记密码？请在相机 Mod 菜单 → WiFiSync ZV-1 → Web Password 中选择 Reset Password。</p>
+ </form>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $=s=>document.getElementById(s),ls=localStorage;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const fmtB=n=>{n=+n||0;if(n<1024)return n+" B";const u=["KB","MB","GB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<2);return n.toFixed(n<10?1:0)+" "+u[i]};
+const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const ico=id=>`<svg class="i"><use href="#i-${id}"/></svg>`;
+const mimeOf=n=>/\.jpe?g$/i.test(n)?"image/jpeg":/\.mp4$/i.test(n)?"video/mp4":"application/octet-stream";
+
+let tt;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+async function api(u,o={}){
+ const r=await fetch(u,{cache:"no-store",...o});
+ const t=await r.text();
+ let d;try{d=t?JSON.parse(t):{}}catch(e){d={raw:t}}
+ if(r.status===401&&!u.startsWith("/auth/")){handleUnauthorized()}
+ if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.status=r.status;e.data=d;throw e}
+ return d;
+}
+
+function confirmBox(title,body,ok){
+ const d=$("cfm");$("cfh").textContent=title;$("cfp").textContent=body;$("cfo").textContent=ok;
+ d.returnValue="";d.showModal();
+ return new Promise(r=>d.addEventListener("close",()=>{r(d.returnValue==="ok");d.returnValue=""},{once:true}));
+}
+
+function triggerDownload(blob,name){
+ const u=URL.createObjectURL(blob),a=h("a");a.href=u;a.download=name;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+
+/* streamed GET with Range resume */
+async function grab(url,size,prog,sig,mime){
+ let parts=[],got=0,tries=0;
+ for(;;){
+  try{
+   const r=await fetch(url,{cache:"no-store",signal:sig,headers:got?{Range:"bytes="+got+"-"}:{}});
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   if(got&&r.status!==206){parts=[];got=0}
+   if(r.body&&r.body.getReader){
+    const rd=r.body.getReader();
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(got)}
+   }else{
+    const b=new Uint8Array(await r.arrayBuffer());parts.push(b);got+=b.length;prog&&prog(got);
+   }
+   if(size&&got<size)throw new Error("short");
+   return new Blob(parts,mime?{type:mime}:undefined);
+  }catch(e){if(sig&&sig.aborted||++tries>3)throw e;await sleep(700*tries)}
+ }
+}
+
+/* SHA-256: WebCrypto when available (secure contexts), else pure JS */
+function sha256js(d){
+ const K=[],H=[];
+ for(let n=2,c=0;c<64;n++){
+  let p=1;for(let i=2;i*i<=n;i++)if(n%i===0){p=0;break}
+  if(p){if(c<8)H[c]=(Math.pow(n,.5)*4294967296)|0;K[c++]=(Math.pow(n,1/3)*4294967296)|0}
+ }
+ const l=d.length,bl=((l+72)>>6)<<6,m=new Uint8Array(bl);m.set(d);m[l]=128;
+ const v=new DataView(m.buffer);
+ v.setUint32(bl-4,(l*8)>>>0);v.setUint32(bl-8,Math.floor(l/536870912));
+ const w=new Int32Array(64);
+ for(let o=0;o<bl;o+=64){
+  for(let i=0;i<16;i++)w[i]=v.getInt32(o+i*4);
+  for(let i=16;i<64;i++){
+   const x=w[i-15],y=w[i-2];
+   w[i]=(w[i-16]+((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+w[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10)))|0;
+  }
+  let[a,b,c,e,f,g,k,q]=[H[0],H[1],H[2],H[4],H[5],H[6],H[7],H[3]];
+  for(let i=0;i<64;i++){
+   const t1=(k+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+w[i])|0;
+   const t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c)))|0;
+   k=g;g=f;f=e;e=(q+t1)|0;q=c;c=b;b=a;a=(t1+t2)|0;
+  }
+  H[0]=H[0]+a|0;H[1]=H[1]+b|0;H[2]=H[2]+c|0;H[3]=H[3]+q|0;
+  H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+k|0;
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+async function sha256(buf){
+ const s=window.crypto&&crypto.subtle;
+ if(s)try{return[...new Uint8Array(await s.digest("SHA-256",buf))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){}
+ return sha256js(new Uint8Array(buf));
+}
+
+/* ---------- theme (system / light / dark synced between header & status) ---------- */
+const meta=document.querySelector('meta[name="color-scheme"]'),mq=matchMedia("(prefers-color-scheme: dark)");
+const shown=()=>meta.content==="light dark"?(mq.matches?"dark":"light"):meta.content;
+function thLabel(){
+ $("bth").querySelector(".sr").textContent=shown()==="dark"?"切换到浅色":"切换到深色";
+ $("bth").title=meta.content==="light dark"?"外观：跟随系统":"外观：手动";
+ const cur=meta.content==="light"||meta.content==="dark"?meta.content:"light dark";
+ $("thseg")?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===cur));
+}
+function setTheme(mode,silent){
+ try{mode==="light dark"?ls.removeItem("color-scheme"):ls.setItem("color-scheme",mode)}catch(e){}
+ meta.content=mode;thLabel();
+ if(!silent)toast(mode==="light dark"?"已恢复跟随系统外观":mode==="dark"?"已切换为深色":"已切换为浅色");
+}
+$("bth").onclick=()=>{
+ const t=shown()==="dark"?"light":"dark",sys=mq.matches?"dark":"light";
+ setTheme(t===sys?"light dark":t);
+};
+$("ath").onclick=$("bth").onclick;
+$("thseg").onclick=e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.t)};
+addEventListener("storage",e=>{if(e.key==="color-scheme"){meta.content=e.newValue||"light dark";thLabel()}});
+mq.addEventListener("change",thLabel);thLabel();
+
+/* ---------- dialogs: light-dismiss fallback ---------- */
+if(!("closedBy" in HTMLDialogElement.prototype)){
+ for(const d of document.querySelectorAll("dialog[closedby=any]")){
+  let po=false;
+  const out=e=>{if(d.id==="lb")return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  d.addEventListener("pointerdown",e=>po=out(e));
+  d.addEventListener("pointerup",e=>{if(po&&out(e))d.close()});
+ }
+}
+
+/* ---------- shared network concurrency guard ---------- */
+let lbOpen=false,modBusy=false;
+const xfer={on:false,ac:null,pending:null};
+const isNetBusy=()=>lbOpen||xfer.on||modBusy;
+
+/* ---------- smart save location ---------- */
+const canDir=typeof window.showDirectoryPicker==="function";
+const canShare=typeof navigator.share==="function"&&typeof navigator.canShare==="function";
+const savePref={mode:"download",dir:null};
+try{
+ const m=ls.getItem("ws.saveMode");
+ if(m==="share"&&canShare)savePref.mode="share";
+}catch(e){}
+
+function paintSaveUi(){
+ const lb=savePref.mode==="dir"&&savePref.dir?savePref.dir.name:savePref.mode==="share"?"系统分享":"默认下载";
+ $("savlb").textContent=lb;
+ $("op-dl").setAttribute("aria-checked",savePref.mode==="download");
+ $("op-dir").setAttribute("aria-checked",savePref.mode==="dir"&&!!savePref.dir);
+ $("op-sh").setAttribute("aria-checked",savePref.mode==="share");
+ $("op-dir").disabled=!canDir;
+ if(!canDir)$("op-dir-d").textContent="当前浏览器或 HTTP 局域网连接不支持目录写入。";
+ else $("op-dir-d").textContent=savePref.dir?`当前目录：${savePref.dir.name}`:"选择本地目录后直接写入，批量导出无反复弹窗。";
+ $("op-sh").disabled=!canShare;
+ if(!canShare)$("op-sh-d").textContent="当前浏览器或 HTTP 局域网连接不支持文件分享。";
+ else $("op-sh-d").textContent="下载后唤起系统分享，可直接存至相册或隔空投送。";
+ $("dirbar").hidden=!(savePref.mode==="dir"&&savePref.dir);
+ if(savePref.dir)$("dirname").textContent=savePref.dir.name;
+}
+async function pickDir(){
+ if(!canDir)return toast("当前环境不支持指定文件夹");
+ try{
+  const hdl=await window.showDirectoryPicker({mode:"readwrite"});
+  savePref.dir=hdl;savePref.mode="dir";
+  try{ls.setItem("ws.saveMode","download")}catch(e){}
+  paintSaveUi();toast("已设为写入目录："+hdl.name);
+ }catch(e){
+  if(e.name==="AbortError")return;
+  toast(e.name==="SecurityError"?"当前非安全连接，浏览器限制访问本地目录":"选择文件夹失败："+e.message);
+ }
+}
+async function writeToDir(dir,blob,name){
+ if(dir.queryPermission){
+  let p=await dir.queryPermission({mode:"readwrite"});
+  if(p!=="granted"&&dir.requestPermission)p=await dir.requestPermission({mode:"readwrite"});
+  if(p!=="granted")throw new Error("no_perm");
+ }
+ const fh=await dir.getFileHandle(name,{create:true});
+ const wr=await fh.createWritable();
+ await wr.write(blob);await wr.close();
+}
+$("bsave").onclick=()=>{paintSaveUi();$("savedlg").showModal()};
+$("svx").onclick=()=>$("savedlg").close();
+$("op-dl").onclick=()=>{savePref.mode="download";try{ls.setItem("ws.saveMode","download")}catch(e){}paintSaveUi();toast("已设为浏览器逐个下载");$("savedlg").close()};
+$("op-dir").onclick=async()=>{if(savePref.dir){savePref.mode="dir";paintSaveUi();$("savedlg").close()}else await pickDir()};
+$("dirpick").onclick=pickDir;
+$("op-sh").onclick=()=>{if(!canShare)return;savePref.mode="share";try{ls.setItem("ws.saveMode","share")}catch(e){}paintSaveUi();toast("已设为系统分享面板");$("savedlg").close()};
+paintSaveUi();
+
+/* ---------- navigation ---------- */
+const titles={photos:"相册",mods:"插件",status:"状态"};
+let view="";
+function go(v){
+ if(view===v)return;view=v;
+ document.querySelectorAll(".tab").forEach(t=>t.dataset.v===v?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current"));
+ for(const k in titles)$("v-"+k).hidden=k!==v;
+ $("vt").textContent=titles[v];updSel();
+ if(v==="photos"&&!cat.started)loadCatalog();
+ if(v==="mods")loadMods();
+ if(v==="status"){paintStatus();poll(true)}
+ history.replaceState(null,"","#"+v);
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{go(t.dataset.v);scrollTo(0,0)});
+$("conn").onclick=()=>{go("status");scrollTo(0,0)};
+
+/* ---------- status & diagnostic log ---------- */
+let st=null,stFail=0;
+async function poll(force){
+ if(!auth.unlocked)return;
+ if(document.hidden&&!force)return;
+ if(!force&&(xfer.on||modBusy))return;
+ try{st=await api("/status");stFail=0;paintStatus()}
+ catch(e){
+  if(e.status===401)return;
+  if(++stFail>1||force){
+   $("conn").className="conn off";$("conn").textContent="未连接";
+   $("rf").textContent="无法连接相机，请确认已连入相机 Wi-Fi。";
+   $("stsub").textContent="连接已断开";
+  }
+ }
+}
+const camName=()=>st&&(st.body_name||st.model)||"ZV-1";
+const upt=ms=>{const s=Math.floor((ms||0)/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh?`${hh} 小时 ${mm} 分`:`${mm} 分 ${s%60} 秒`};
+function paintStatus(){
+ if(!st){$("inkv").innerHTML='<dt>状态</dt><dd class="txt">未连接</dd>';return}
+ const c=$("conn");c.className="conn on";c.textContent=camName();
+ $("rb").textContent="Sony "+camName();
+ const ip=location.hostname&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"?location.hostname:(st.ip||location.hostname||"");
+ const net="相机原生 Wi-Fi";
+ const sent=(st.cfiles_served||0)+(st.files_served||0);
+ $("rf").innerHTML=`<b>${esc(net)}</b>${esc(ip)}<br>已传 ${sent} 个文件`;
+ $("stsub").textContent=`${net}${ip?" · "+ip:""}`;
+ const rows=[
+  ["机型",camName(),1],
+  ["固件",st.firmware||st.system_version||st.fw,0],
+  ["连接模式",net,1],
+  ["IP 地址",ip,0],
+  ["运行时长",upt(st.uptime_ms),1],
+  ["已传原文件",st.cfiles_served,0],
+  ["已传预览",st.cpreviews_served,0],
+  ["错误计数",st.errors,0],
+  ["构建版本",st.build,0]
+ ];
+ $("inkv").innerHTML=rows.filter(r=>r[1]!=null&&r[1]!=="").map(r=>`<dt>${r[0]}</dt><dd${r[2]?' class="txt"':""}>${esc(r[1])}</dd>`).join("");
+}
+async function loadLog(){
+ const p=$("logp");p.textContent="读取中…";
+ try{
+  const r=await fetch("/log",{cache:"no-store"});
+  if(r.status===401){handleUnauthorized();return}
+  p.textContent=(await r.text())||"（日志为空）";p.scrollTop=p.scrollHeight;
+ }catch(e){p.textContent="读取失败："+e.message}
+}
+$("strel").onclick=()=>poll(true);
+$("blog").onclick=loadLog;
+$("logd").addEventListener("toggle",()=>{if($("logd").open)loadLog()});
+
+/* ---------- photos & protected max-2-concurrency blob thumbnail queue ---------- */
+const cat={items:[],map:new Map(),next:"",done:false,started:false,busy:false,gen:0,err:"",autoRetried:false};
+let filt="",sel=new Set(),selMode=false,tiles=new Map(),view_list=[],rq=0;
+const keyOf=f=>f.folder+"/"+f.name;
+
+const THUMB_LRU_MAX=120;
+const tq=[],activeThumbs=new Set(),thumbLru=new Map();
+
+function evictThumb(k,t){
+ if(t.url){URL.revokeObjectURL(t.url);t.url=null}
+ const im=t.querySelector("img");
+ if(im){im.classList.remove("ld");im.removeAttribute("src")}
+ const ph=t.querySelector(".ph");if(ph)ph.hidden=false;
+ t.s=0;thumbLru.delete(k);
+}
+function evictLru(){
+ if(thumbLru.size<=THUMB_LRU_MAX)return;
+ for(const[k,t]of thumbLru){
+  if(thumbLru.size<=THUMB_LRU_MAX)break;
+  if(!t.vis)evictThumb(k,t);
+ }
+}
+function pauseThumbs(){
+ for(const t of activeThumbs){if(t.ac)t.ac.abort()}
+}
+function resetThumbs(){
+ pauseThumbs();tq.length=0;
+ for(const[k,t]of thumbLru)evictThumb(k,t);
+ thumbLru.clear();
+ io.disconnect();
+}
+
+const io=new IntersectionObserver(es=>{
+ for(const e of es){
+  const t=e.target;
+  if(e.isIntersecting){
+   t.vis=true;
+   if(t.s===3){thumbLru.delete(t.k);thumbLru.set(t.k,t)}
+   else if(t.s===0){t.s=1;tq.push(t)}
+  }else{
+   t.vis=false;
+   if(t.s===1){t.s=0;const i=tq.indexOf(t);if(i>=0)tq.splice(i,1)}
+   else if(t.s===2&&tq.length&&t.ac){t.ac.abort()}
+  }
+ }
+ pump();
+},{rootMargin:"320px 0px"});
+
+function pump(){
+ if(isNetBusy())return;
+ while(activeThumbs.size<2&&tq.length){
+  const t=tq.shift();
+  if(!t.vis||t.s!==1){if(t.s===1)t.s=0;continue}
+  fetchThumb(t,cat.gen,0);
+ }
+}
+
+async function fetchThumb(t,g,tries){
+ t.s=2;const ac=new AbortController();t.ac=ac;activeThumbs.add(t);
+ const f=t.f,url=`/cpreview/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}${tries?"?r="+tries:""}`;
+ try{
+  const r=await fetch(url,{signal:ac.signal});
+  if(r.status===401){handleUnauthorized();return}
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const blob=await r.blob();
+  if(g!==cat.gen||ac.signal.aborted)return;
+  const objUrl=URL.createObjectURL(blob);
+  if(t.url)URL.revokeObjectURL(t.url);
+  t.url=objUrl;t.s=3;
+  thumbLru.delete(t.k);thumbLru.set(t.k,t);evictLru();
+  const im=t.querySelector("img");
+  im.onload=()=>{im.classList.add("ld");t.querySelector(".ph").hidden=true};
+  im.onerror=()=>{evictThumb(t.k,t)};
+  im.src=objUrl;
+ }catch(e){
+  if(g!==cat.gen)return;
+  if(ac.signal.aborted){
+   if(t.vis){t.s=1;if(!tq.includes(t))tq.unshift(t)}else t.s=0;
+  }else if(tries<2&&t.vis){
+   t.s=0;
+   setTimeout(()=>{
+    if(g!==cat.gen||!t.vis||t.s!==0)return;
+    if(isNetBusy()){t.s=1;tq.push(t)}
+    else if(activeThumbs.size<2)fetchThumb(t,g,tries+1);
+    else{t.s=1;tq.push(t)}
+   },800*(tries+1));
+  }else{t.s=0}
+ }finally{
+  if(t.ac===ac)t.ac=null;
+  activeThumbs.delete(t);
+  pump();
+ }
+}
+
+async function loadCatalog(reset){
+ if(reset){cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.err="";resetThumbs();tiles.clear();sel.clear()}
+ if(cat.busy&&!reset)return;
+ cat.started=true;cat.busy=true;const g=cat.gen;let fails=0;render();
+ for(let pass=0;pass<2&&g===cat.gen;pass++){
+  while(!cat.done&&g===cat.gen){
+   try{
+    const d=await api("/catalog?limit=500"+(cat.next?"&after="+encodeURIComponent(cat.next):""));
+    if(g!==cat.gen)return;fails=0;
+    for(const f of d.files||[]){const k=keyOf(f);if(!cat.map.has(k)){cat.map.set(k,f);cat.items.push(f)}}
+    cat.done=!!d.done||(!d.next||d.next===cat.next)&&!(d.files||[]).length;
+    cat.next=d.next||cat.next;
+    if(cat.done&&!cat.items.length&&!cat.err&&!reset&&!cat.autoRetried)break;
+    render();
+   }catch(e){
+    if(g!==cat.gen)return;
+    if(e.status===401){cat.busy=false;return}
+    if(e.status===501||e.status===404){cat.done=true;cat.err="相机未开放存储卡目录。";break}
+    cat.err=e.status===503?"相机正忙，稍后继续读取…":"读取中断，正在重试…";render();
+    await sleep(Math.min(8000,1200*++fails));
+   }
+  }
+  if(g!==cat.gen)return;
+  if(cat.done&&!cat.items.length&&!cat.err&&!reset&&!cat.autoRetried){
+   cat.autoRetried=true;cat.done=false;cat.next="";
+   await sleep(1500);
+   if(g!==cat.gen)return;
+   continue;
+  }
+  break;
+ }
+ if(g===cat.gen){cat.busy=false;if(cat.done&&cat.err&&cat.err.indexOf("未开放")<0)cat.err="";render()}
+}
+
+const sortKey=f=>(f.date||"")+f.name;
+function filtered(){
+ const a=filt?cat.items.filter(f=>f.ext===filt):cat.items.slice();
+ return a.sort((x,y)=>sortKey(y)<sortKey(x)?-1:sortKey(y)>sortKey(x)?1:0);
+}
+function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})}
+const dayFmt=new Intl.DateTimeFormat("zh-CN",{month:"long",day:"numeric",weekday:"short"}),yr=new Date().getFullYear();
+function dayLabel(d){
+ if(!d)return"日期未知";
+ const t=new Date(d.slice(0,10)+"T00:00:00");
+ if(isNaN(t))return d.slice(0,10);
+ return(t.getFullYear()!==yr?t.getFullYear()+"年":"")+dayFmt.format(t);
+}
+function doRender(){
+ view_list=filtered();
+ const w=$("gwrap"),frag=document.createDocumentFragment();
+ let day=null,grid=null,hdr=null,cnt=0,hasVid=false;
+ const flush=()=>{if(hdr)hdr.querySelector("span").textContent=cnt+(hasVid?" 项":" 张")};
+ for(const f of view_list){
+  const d=(f.date||"").slice(0,10);
+  if(d!==day||!grid){flush();day=d;cnt=0;hasVid=false;hdr=h("div","grp",esc(dayLabel(f.date))+" <span></span>");grid=h("div","grid");frag.append(hdr,grid)}
+  if(f.ext==="MP4")hasVid=true;
+  grid.append(tileFor(f));cnt++;
+ }
+ flush();w.replaceChildren(frag);
+ const n=cat.items.length,r=cat.items.filter(f=>f.ext==="ARW").length,v=cat.items.filter(f=>f.ext==="MP4").length;
+ const parts=[];if(r)parts.push("RAW "+r);if(v)parts.push("视频 "+v);
+ $("pcount").textContent=n?`${n} ${v?"项":"张"}`+(parts.length?" · "+parts.join(" · "):""):"";
+ $("pst").innerHTML=!cat.done?`<span>${esc(cat.err||"正在读取存储卡…")}（已读取 ${n}）</span>`:cat.err?esc(cat.err):!n?`<div class="empty">${ico("ph")}<br>存储卡里还没有照片。</div>`:!view_list.length?"没有此类型的文件。":"";
+ updSel();
+}
+function tileFor(f){
+ const k=keyOf(f);let t=tiles.get(k);
+ if(!t){
+  t=h("div","tile");t.k=k;t.f=f;t.s=0;t.vis=false;t.ac=null;t.url=null;
+  const badge=f.ext==="ARW"?'<span class="tag">RAW</span>':f.ext==="MP4"?`<span class="ply" aria-hidden="true">${ico("play")}</span><span class="tag">MP4</span>`:"";
+  t.innerHTML=`<span class="ph">${f.ext}</span><button class="op" type="button" aria-label="${esc(f.name)}"><img alt="" decoding="async"></button>${badge}${f.protected?`<span class="lk" title="已保护">${ico("lk")}</span>`:""}<button class="pk" type="button" aria-label="选择 ${esc(f.name)}"></button>`;
+  tiles.set(k,t);io.observe(t);
+ }
+ t.classList.toggle("sel",sel.has(k));t.querySelector(".pk").setAttribute("aria-pressed",sel.has(k));
+ return t;
+}
+$("gwrap").onclick=e=>{
+ const t=e.target.closest(".tile");if(!t)return;
+ if(e.target.closest(".pk")||selMode||sel.size)toggle(t.k);
+ else openLb(view_list.indexOf(t.f));
+};
+function toggle(k,on){
+ on=on??!sel.has(k);on?sel.add(k):sel.delete(k);
+ const t=tiles.get(k);if(t){t.classList.toggle("sel",on);t.querySelector(".pk").setAttribute("aria-pressed",on)}
+ updSel();
+}
+function updSel(){
+ const n=sel.size,show=view==="photos"&&(n||selMode);
+ $("sbar").hidden=!show;document.body.classList.toggle("selmode",!!show);
+ $("bsel").textContent=show?"完成":"选择";$("bsel").setAttribute("aria-pressed",!!show);
+ let b=0;for(const k of sel)b+=(cat.map.get(k)||{}).size||0;
+ $("sc").textContent=`已选 ${n} 张`;$("ss").textContent=n?fmtB(b):"点按照片即可选择";
+ $("sdl").disabled=!n||xfer.on;
+ $("sall").textContent=n&&view_list.every(f=>sel.has(keyOf(f)))?"全不选":"全选";
+}
+$("bsel").onclick=()=>{if(selMode||sel.size){selMode=false;[...sel].forEach(k=>toggle(k,false))}else selMode=true;updSel()};
+$("sx").onclick=()=>{selMode=false;[...sel].forEach(k=>toggle(k,false));updSel()};
+$("sall").onclick=()=>{const all=view_list.every(f=>sel.has(keyOf(f)));view_list.forEach(f=>toggle(keyOf(f),!all))};
+$("flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;$("flt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));doRender()};
+$("prel").onclick=()=>loadCatalog(true);
+
+/* ---------- lightbox (pauses background thumbnails; click-to-play for MP4) ---------- */
+let li=-1,full=false;
+function stopVideo(){
+ const v=$("lbv");
+ v.pause();v.removeAttribute("src");v.removeAttribute("poster");v.load();v.hidden=true;
+ $("lbplay").hidden=true;$("lbi").hidden=false;
+}
+function openLb(i){
+ if(i<0)return;li=i;full=false;lbOpen=true;pauseThumbs();
+ showLb();if(!$("lb").open)$("lb").showModal();
+}
+function showLb(){
+ const f=view_list[li];if(!f)return;
+ stopVideo();
+ const im=$("lbi"),k=keyOf(f),isVid=f.ext==="MP4",cached=!full&&tiles.get(k)?.url;
+ $("lbsp").hidden=!!cached;im.style.opacity=cached?1:.35;
+ const src=full&&f.ext==="JPG"?`/cfile/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}`:cached||`/cpreview/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}`;
+ im.onload=()=>{$("lbsp").hidden=true;im.style.opacity=1};
+ im.onerror=()=>{$("lbsp").hidden=true;im.style.opacity=1;if(!full)im.removeAttribute("src")};
+ im.src=src;im.alt=f.name;
+ $("lbplay").hidden=!isVid;
+ $("lbn").innerHTML=`<span class="top">${esc(f.name)}${f.protected?ico("lk"):""}</span><small>${li+1} / ${view_list.length}</small>`;
+ const kind=isVid?"MP4 视频":f.ext==="ARW"?"RAW":"JPEG";
+ const tip=full&&f.ext==="JPG"?" · 原图（长按可存相册）":"";
+ $("lbm").textContent=`${kind} · ${fmtB(f.size)}${f.date?" · "+f.date.slice(0,16):""}${tip}`;
+ $("lbo").hidden=f.ext!=="JPG"||full;
+ $("lbk").setAttribute("aria-pressed",sel.has(k));$("lbk").textContent=sel.has(k)?"已选":"选择";
+ $("lbp").hidden=li<=0;$("lbq").hidden=li>=view_list.length-1;
+}
+$("lbplay").onclick=()=>{
+ const f=view_list[li];if(!f||f.ext!=="MP4")return;
+ const v=$("lbv"),im=$("lbi");
+ $("lbplay").hidden=true;$("lbsp").hidden=true;im.hidden=true;
+ if(im.src)v.poster=im.src;
+ v.hidden=false;
+ v.src=`/cfile/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}`;
+ v.play().catch(()=>{});
+};
+const step=d=>{const n=li+d;if(n>=0&&n<view_list.length){li=n;full=false;showLb()}};
+$("lbp").onclick=()=>step(-1);$("lbq").onclick=()=>step(1);$("lbx").onclick=()=>$("lb").close();
+$("lbo").onclick=()=>{full=true;showLb()};
+$("lbk").onclick=()=>{toggle(keyOf(view_list[li]));showLb()};
+$("lbd").onclick=()=>{const f=view_list[li];if(f)download([f])};
+$("lb").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);else if(e.key==="ArrowRight")step(1)});
+$("lb").addEventListener("close",()=>{
+ stopVideo();$("lbi").removeAttribute("src");lbOpen=false;pump();
+ const f=view_list[li];f&&tiles.get(keyOf(f))?.scrollIntoView({block:"nearest"});
+});
+{
+ let sx=null,sy=0;const s=$("lbs");
+ s.addEventListener("pointerdown",e=>{if(e.isPrimary&&!e.target.closest("video,.vplay")){sx=e.clientX;sy=e.clientY}});
+ s.addEventListener("pointerup",e=>{
+  if(sx==null)return;
+  const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+  if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.4)step(dx<0?1:-1);
+ });
+ s.addEventListener("pointercancel",()=>sx=null);
+}
+
+/* ---------- batch download with smart save mode ---------- */
+function clearPendingShare(){xfer.pending=null;$("xsh").hidden=true}
+async function tryShareFiles(files){
+ if(!canShare||!navigator.canShare({files}))return false;
+ await navigator.share({files});
+ return true;
+}
+async function download(list){
+ if(xfer.on)return toast("已有导出在进行");
+ clearPendingShare();
+ xfer.on=true;xfer.ac=new AbortController();pauseThumbs();
+ const sig=xfer.ac.signal,total=list.reduce((a,f)=>a+(f.size||0),0);
+ const useDir=savePref.mode==="dir"&&!!savePref.dir;
+ const useShare=savePref.mode==="share"&&canShare;
+ let done=0,ok=0,bad=0,t0=performance.now(),dirFall=false;
+ const shareFiles=[];
+ $("xf").hidden=false;updSel();$("xc").textContent="取消";$("xb").style.width="0";
+ for(let i=0;i<list.length&&!sig.aborted;i++){
+  const f=list[i];
+  $("xt").textContent=`正在读取 ${i+1}/${list.length}`;$("xn").textContent=f.name;
+  try{
+   const b=await grab(`/cfile/${encodeURIComponent(f.folder)}/${encodeURIComponent(f.name)}`,f.size,g=>{
+    const cur=done+g;$("xb").style.width=(total?cur/total*100:0)+"%";
+    const sp=cur/Math.max(.3,(performance.now()-t0)/1000);$("xs").textContent=fmtB(sp)+"/s";
+   },sig,mimeOf(f.name));
+   if(useShare){
+    shareFiles.push(new File([b],f.name,{type:mimeOf(f.name)}));
+   }else if(useDir&&!dirFall){
+    try{await writeToDir(savePref.dir,b,f.name)}
+    catch(we){dirFall=true;toast("目录写入权限不可用，已改用浏览器下载");triggerDownload(b,f.name)}
+   }else{
+    triggerDownload(b,f.name);
+   }
+   ok++;if(sel.has(keyOf(f)))toggle(keyOf(f),false);
+  }catch(e){if(sig.aborted)break;bad++}
+  done+=f.size||0;$("xb").style.width=(total?done/total*100:100)+"%";
+  if(i<list.length-1&&!useShare&&!useDir)await sleep(250);
+ }
+ xfer.on=false;$("xs").textContent="";$("xc").textContent="关闭";updSel();pump();
+ if(sig.aborted){$("xt").textContent="已取消";$("xn").textContent=fmtB(done);return}
+ if(useShare&&shareFiles.length){
+  try{
+   if(await tryShareFiles(shareFiles)){
+    $("xt").textContent=`已分享 ${shareFiles.length} 个文件`;$("xn").textContent=fmtB(done);return;
+   }
+  }catch(e){
+   if(e.name==="AbortError"){$("xt").textContent="已取消分享";$("xn").textContent=fmtB(done);return}
+   if(e.name==="NotAllowedError"){
+    xfer.pending=shareFiles;$("xsh").hidden=false;
+    $("xt").textContent=`已就绪 ${shareFiles.length} 个文件`;$("xn").textContent="点击下方按钮唤起系统分享";return;
+   }
+  }
+  toast("系统不支持分享此类型文件，已改为浏览器下载");
+  for(const sf of shareFiles){triggerDownload(sf,sf.name);await sleep(220)}
+ }
+ $("xt").textContent=bad?`完成 ${ok} 个，失败 ${bad} 个`:useDir&&!dirFall?`已存入 ${savePref.dir.name}（${ok} 个）`:`已保存 ${ok} 个文件`;
+ $("xn").textContent=fmtB(done);
+}
+$("xshgo").onclick=async()=>{
+ const files=xfer.pending;if(!files)return;
+ try{
+  if(await tryShareFiles(files)){clearPendingShare();$("xt").textContent=`已分享 ${files.length} 个文件`;$("xn").textContent=""}
+  else{toast("当前浏览器无法分享这些文件，已改为下载");$("xshdl").click()}
+ }catch(e){if(e.name!=="AbortError")toast("分享失败："+e.message)}
+};
+$("xshdl").onclick=async()=>{
+ const files=xfer.pending;if(!files)return;clearPendingShare();
+ for(const sf of files){triggerDownload(sf,sf.name);await sleep(220)}
+ $("xt").textContent=`已保存 ${files.length} 个文件`;$("xn").textContent="";
+};
+$("xc").onclick=()=>{if(xfer.on)xfer.ac.abort();else{clearPendingShare();$("xf").hidden=true}};
+$("sdl").onclick=()=>{
+ const l=view_list.filter(f=>sel.has(keyOf(f)));
+ const rest=[...sel].filter(k=>!l.some(f=>keyOf(f)===k)).map(k=>cat.map.get(k)).filter(Boolean);
+ download(l.concat(rest));
+};
+
+/* ---------- mods ---------- */
+const MODRE=/^[A-Za-z0-9_][A-Za-z0-9._-]{0,58}\.mod$/;
+const modErr={
+ bad_sha256:"SHA-256 格式无效",
+ sha256_mismatch:"相机校验值与本机不一致，未写入",
+ mod_too_large:"文件超过 512 KiB",
+ mod_too_small:"文件小于 68 B",
+ bad_smod_magic:"不是 SMOD v2 插件文件",
+ mods_unsupported:"此固件不支持插件管理",
+ upload_timeout:"上传超时，请靠近相机后重试",
+ bad_mod_name:"文件名不合法",
+ bad_name:"文件名不合法",
+ bad_length:"文件长度无效",
+ not_found:"插件不存在",
+ truncated:"传输中断，文件不完整"
+};
+let mods=[],mf=null,mbuf=null,mhash="";
+function bootShow(){$("boot").hidden=!ls.getItem("ws.reboot")}
+$("bootx").onclick=()=>{ls.removeItem("ws.reboot");bootShow()};
+
+async function loadMods(){
+ bootShow();$("mdir").textContent="读取中…";
+ try{
+  const d=await api("/mods");mods=d.mods||[];
+  $("mdir").textContent=d.dir?`${d.dir} · ${mods.length} 个`:`${mods.length} 个插件`;
+  $("mlist").replaceChildren(...mods.map(m=>{
+   const li=h("li");
+   li.innerHTML=`<span class="ic">${ico("md")}</span><div class="t">${esc(m.name)}<small>${fmtB(m.size)}</small></div><button class="btn dan" type="button" aria-label="删除 ${esc(m.name)}">${ico("tr")}删除</button>`;
+   li.querySelector("button").onclick=()=>delMod(m.name);return li;
+  }));
+  $("mem").hidden=!!mods.length;
+ }catch(e){$("mdir").textContent=modErr[e.message]||"读取失败："+e.message;$("mlist").replaceChildren();$("mem").hidden=true}
+}
+$("mrel").onclick=loadMods;
+
+async function delMod(n){
+ if(!await confirmBox("删除 "+n+"？","文件将从相机存储卡移除，已加载的插件在下次冷启动后停止运行。","删除"))return;
+ try{await api("/mods/"+encodeURIComponent(n),{method:"DELETE"});ls.setItem("ws.reboot","1");toast("已删除 "+n);loadMods()}
+ catch(e){toast(modErr[e.message]||"删除失败："+e.message)}
+}
+function modChecks(){
+ const n=$("mname").value.trim(),u=mbuf&&new Uint8Array(mbuf,0,Math.min(8,mbuf.byteLength));
+ const magic=u&&u.length===8&&String.fromCharCode(u[0],u[1],u[2],u[3])==="SMOD"&&(u[4]|u[5]<<8|u[6]<<16|u[7]<<24)===2;
+ const sz=mf&&mf.size>=68&&mf.size<=524288,nm=MODRE.test(n)&&!n.includes(".."),dup=mods.some(m=>m.name===n);
+ const it=(ok,t,warn)=>`<li class="${ok?"ok":warn?"":"bad"}">${ico(ok?"ok":warn?"st":"x")}<span>${t}</span></li>`;
+ $("mchk").innerHTML=it(sz,`大小 ${fmtB(mf?mf.size:0)}${sz?"":"（须为 68 B 至 512 KiB）"}`)
+  +it(magic,magic?"SMOD v2 文件头校验通过":"文件头不是 SMOD v2")
+  +it(nm,nm?"文件名可用":"仅允许字母、数字、点、下划线和连字符，并以 .mod 结尾")
+  +(dup?it(false,"将覆盖相机上的同名插件",true):"");
+ $("mup").disabled=!(sz&&magic&&nm&&mhash);
+}
+async function pickMod(file){
+ if(!file)return;mf=file;mbuf=null;mhash="";
+ $("mpick").hidden=false;$("mprog").hidden=true;
+ $("mname").value=file.name.replace(/[^A-Za-z0-9._-]/g,"_").replace(/^[.-]+/,"").replace(/\.\.+/g,".");
+ $("mhash").textContent="计算中…";modChecks();
+ if(file.size>524288){$("mhash").textContent="文件过大，未计算";return}
+ mbuf=await file.arrayBuffer();mhash=await sha256(mbuf);
+ if(mf!==file)return;
+ $("mhash").textContent=mhash;modChecks();
+}
+$("mfile").onchange=e=>{pickMod(e.target.files[0]);e.target.value=""};
+$("mname").oninput=modChecks;
+{
+ const d=$("drop");
+ ["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("ov")}));
+ ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("ov")));
+ d.addEventListener("drop",e=>{e.preventDefault();pickMod(e.dataTransfer.files[0])});
+}
+$("mcan").onclick=()=>{mf=mbuf=null;mhash="";$("mpick").hidden=true};
+$("mup").onclick=async()=>{
+ const n=$("mname").value.trim(),bar=$("mprog");
+ if(mods.some(m=>m.name===n)&&!await confirmBox("覆盖 "+n+"？","相机上已有同名插件，上传后将替换原文件。","覆盖"))return;
+ $("mup").disabled=true;bar.hidden=false;bar.firstChild.style.width="0";
+ modBusy=true;pauseThumbs();
+ const done=()=>{modBusy=false;bar.hidden=true;pump()};
+ const x=new XMLHttpRequest();
+ x.open("POST",`/mods/upload?name=${encodeURIComponent(n)}&sha256=${mhash}`);
+ x.setRequestHeader("Content-Type","application/octet-stream");
+ x.upload.onprogress=e=>{if(e.lengthComputable)bar.firstChild.style.width=e.loaded/e.total*100+"%"};
+ x.onload=()=>{
+  let d={};try{d=JSON.parse(x.responseText)}catch(e){}
+  if(x.status===401){done();$("mup").disabled=false;handleUnauthorized();return}
+  if(x.status>=200&&x.status<300&&d.ok){
+   const same=(d.sha256||"").toLowerCase()===mhash;
+   ls.setItem("ws.reboot","1");
+   $("mchk").innerHTML=`<li class="${same?"ok":"bad"}">${ico(same?"ok":"x")}<span>${same?"相机校验一致，已写入 "+esc(d.name||n):"相机返回的校验值不一致，请重新上传"}</span></li>`;
+   $("mhash").textContent=mhash;
+   toast(same?"插件已安装，冷启动后生效":"校验值不一致");
+   mf=mbuf=null;mhash="";done();loadMods();
+  }else{toast(modErr[d.error]||"上传失败：HTTP "+x.status);$("mup").disabled=false;done()}
+ };
+ x.onerror=x.ontimeout=()=>{toast("上传中断，请检查相机连接");$("mup").disabled=false;done()};
+ x.timeout=120000;x.send(mbuf);
+};
+
+/* ---------- auth gate ---------- */
+const auth={unlocked:false,mode:"loading",retryTimer:0,retrySec:0,booted:false,checking:false};
+function stopLockTimer(){if(auth.retryTimer){clearInterval(auth.retryTimer);auth.retryTimer=0}}
+function setRetryCountdown(sec){
+ stopLockTimer();auth.retrySec=Math.max(0,sec|0);
+ const tick=()=>{
+  if(auth.retrySec>0){
+   $("asubbtn").disabled=true;
+   $("aerr").textContent=`尝试次数过多，请 ${auth.retrySec} 秒后重试`;
+   auth.retrySec--;
+  }else{
+   stopLockTimer();$("asubbtn").disabled=false;
+   if($("aerr").textContent.includes("尝试次数过多"))$("aerr").textContent="";
+  }
+ };
+ tick();if(auth.retrySec>0)auth.retryTimer=setInterval(tick,1000);
+}
+function showAuthScreen(mode,retryAfter){
+ auth.unlocked=false;auth.mode=mode;
+ document.body.classList.add("locked");
+ $("auth").hidden=false;
+ $("afields").hidden=mode==="loading";
+ $("aerr").textContent="";$("apw").value="";$("acf").value="";
+ $("asubbtn").disabled=false;stopLockTimer();
+ if(mode==="setup"){
+  $("atitle").textContent="设置访问密码";
+  $("asub").textContent="首次使用请设置 4 至 64 位密码，仅用于保护局域网相册与插件管理。";
+  $("apwl").textContent="新密码";$("apw").autocomplete="new-password";
+  $("acfw").hidden=false;$("asubbtn").textContent="设置并进入";$("ahint").hidden=false;
+  setTimeout(()=>$("apw").focus(),40);
+ }else if(mode==="login"){
+  $("atitle").textContent="输入密码解锁";
+  $("asub").textContent="请输入访问密码以浏览和导出存储卡照片。";
+  $("apwl").textContent="访问密码";$("apw").autocomplete="current-password";
+  $("acfw").hidden=true;$("asubbtn").textContent="解锁";$("ahint").hidden=false;
+  if(retryAfter>0)setRetryCountdown(retryAfter);
+  else setTimeout(()=>$("apw").focus(),40);
+ }else{
+  $("atitle").textContent="正在连接相机…";
+  $("asub").textContent="无法检查访问状态，请确认已连入相机 Wi-Fi。";
+  $("ahint").hidden=true;
+ }
+}
+function clearPrivateState(){
+ if($("lb").open)$("lb").close();
+ if(xfer.on&&xfer.ac)xfer.ac.abort();
+ cat.gen++;cat.items=[];cat.map.clear();cat.next="";cat.done=false;cat.started=false;cat.busy=false;cat.err="";cat.autoRetried=false;
+ resetThumbs();tiles.clear();sel.clear();selMode=false;
+ $("gwrap").replaceChildren();$("pst").innerHTML="";$("pcount").textContent="";
+ mods=[];$("mlist").replaceChildren();st=null;view="";
+}
+function enterApp(){
+ stopLockTimer();auth.unlocked=true;auth.mode="ok";
+ document.body.classList.remove("locked");
+ $("auth").hidden=true;$("apw").value="";$("acf").value="";$("aerr").textContent="";
+ if(!auth.booted){
+  auth.booted=true;
+  setInterval(()=>poll(false),10000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll(false)});
+ }
+ poll(true);
+ go(["photos","mods","status"].includes(location.hash.slice(1))?location.hash.slice(1):"photos");
+}
+async function checkAuth(){
+ if(auth.checking)return;auth.checking=true;
+ try{
+  const d=await api("/auth/status");
+  if(!d.configured)showAuthScreen("setup",0);
+  else if(!d.authenticated)showAuthScreen("login",d.retry_after||0);
+  else enterApp();
+ }catch(e){
+  showAuthScreen("loading",0);
+  setTimeout(()=>{auth.checking=false;checkAuth()},1500);
+  return;
+ }
+ auth.checking=false;
+}
+function handleUnauthorized(){
+ if(!auth.unlocked)return;
+ clearPrivateState();
+ checkAuth();
+}
+async function doLogout(){
+ try{await api("/auth/logout",{method:"POST"})}catch(e){}
+ clearPrivateState();
+ toast("已锁定");
+ checkAuth();
+}
+$("rlock").onclick=doLogout;$("mlock").onclick=doLogout;$("slock").onclick=doLogout;
+$("aform").onsubmit=async e=>{
+ e.preventDefault();
+ if(auth.retrySec>0)return;
+ const pw=$("apw").value,cf=$("acf").value;
+ if(auth.mode==="setup"){
+  if(pw.length<4){$("aerr").textContent="密码至少需要 4 个字符";return}
+  if(pw.length>64){$("aerr").textContent="密码最多 64 个字符";return}
+  if(pw!==cf){$("aerr").textContent="两次输入的密码不一致";return}
+  $("asubbtn").disabled=true;$("aerr").textContent="";
+  try{await api("/auth/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw,confirm:cf})});toast("密码已设置");enterApp()}
+  catch(err){
+   const msg={weak_password:"密码长度须为 4 至 64 位",password_mismatch:"两次输入的密码不一致",already_configured:"密码已设置，请刷新登录"}[err.message]||("设置失败："+err.message);
+   $("aerr").textContent=msg;$("asubbtn").disabled=false;
+   if(err.status===409)checkAuth();
+  }
+ }else if(auth.mode==="login"){
+  if(!pw){$("aerr").textContent="请输入访问密码";return}
+  $("asubbtn").disabled=true;$("aerr").textContent="";
+  try{await api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})});enterApp()}
+  catch(err){
+   if(err.status===429){setRetryCountdown((err.data&&err.data.retry_after)||30)}
+   else if(err.status===401){
+    const rem=err.data&&err.data.remaining;
+    $("aerr").textContent=rem!=null?`密码错误（剩余 ${rem} 次机会）`:"密码错误，请重试";
+    $("asubbtn").disabled=false;$("apw").select();
+   }else if(err.status===409){checkAuth()}
+   else{$("aerr").textContent="登录失败："+err.message;$("asubbtn").disabled=false}
+  }
+ }
+};
+
+/* ---------- boot ---------- */
+addEventListener("beforeunload",e=>{if(xfer.on||modBusy){e.preventDefault();e.returnValue=""}});
+document.body.classList.add("locked");
+checkAuth();
+</script>
+</body>
+</html>

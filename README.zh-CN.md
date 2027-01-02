@@ -60,3 +60,7 @@ python3 src/verify_loader_dump.py /path/to/mlv2-build /path/to/mlv2-build
 - [docs/RUNBOOK.zh-CN.md](docs/RUNBOOK.zh-CN.md) / [docs/RUNBOOK.md](docs/RUNBOOK.md) — 阶段 0–2 实机操作手册、`LD_BIND_NOW=1` 预演门与回滚 A/B
 - [docs/HASHES.md](docs/HASHES.md) — 预期 SHA-256 哈希清单（不含原厂二进制）
 - [docs/HARDWARE-VERIFICATION.md](docs/HARDWARE-VERIFICATION.md) — 脱敏后的国行 ZV-1 v2.01 实机验收证据链
+
+## 内置 MIT 插件
+
+- [`mods/wifisync/`](mods/wifisync/README.md) — **WiFiSync ZV-1 (v6)**：纯原厂 Wi-Fi HTTP 照片/RAW/MP4 视频浏览下载、`.mod` 网页管理与加盐 SHA-256 密码保护插件（MIT，基于 AlphaPrism WiFiSync 适配）。
