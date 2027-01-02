@@ -178,6 +178,11 @@ def main() -> int:
             check("get_root_has_auth_ui",
                   "设置访问密码" in html and "锁定 / 退出登录" in html and "/auth/setup" in html and "228px" in html,
                   f"html_len={len(html)}")
+            check("get_root_has_i18n_ui",
+                  "Set Access Password" in html and "Lock / Sign Out" in html
+                  and "ws.lang" in html and "navigator.languages" in html
+                  and 'id="blang"' in html and 'id="alang"' in html and 'id="langseg"' in html,
+                  f"html_len={len(html)}")
 
             # 2. Unconfigured /auth/status
             st, hdrs, body = req(port, "GET", "/auth/status")
