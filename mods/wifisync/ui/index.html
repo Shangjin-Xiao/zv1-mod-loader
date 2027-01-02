@@ -31,7 +31,10 @@
 --sh-lg:light-dark(0 12px 32px rgba(20,23,28,.08),0 16px 40px rgba(0,0,0,.55));
 --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
 --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
---nav:60px}
+--nav:60px;--dock-h:0px}
+:root:has(>body.selmode){--dock-h:60px}
+:root:has(>body.xf-on){--dock-h:68px}
+:root:has(>body.selmode.xf-on){--dock-h:136px}
 :root:has(>head>meta[name=color-scheme][content=dark]){color-scheme:dark}
 :root:has(>head>meta[name=color-scheme][content=light]){color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
@@ -52,7 +55,7 @@ svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .bar .mlock{display:grid}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--ink2);transition:color .15s,background .15s}
 .tab[aria-current=page]{color:var(--ac);font-weight:600}
-.col{min-height:100dvh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px)}
+.col{min-height:100dvh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + var(--dock-h) + 12px)}
 .bar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
 .bar h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:8px;font-size:12.5px;color:var(--ink2);background:var(--sf);border:1px solid var(--ln);transition:border-color .15s,color .15s}
@@ -80,7 +83,7 @@ main{padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-ar
  .tab{flex:none;flex-direction:row;justify-content:flex-start;gap:11px;padding:9px 11px;border-radius:8px;font-size:14px}
  .tab:hover{background:var(--sf2);color:var(--ink)}
  .tab[aria-current=page]{background:var(--ac-bg);color:var(--ac)}
- .col{margin-left:228px;padding-bottom:28px}
+ .col{margin-left:228px;padding-bottom:calc(28px + var(--dock-h))}
  .bar{padding:14px 32px}.bar h1{font-size:20px}
  main{padding:20px 32px 48px}
 }
@@ -95,11 +98,22 @@ main{padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-ar
 .btn:disabled{opacity:.42;cursor:not-allowed;filter:none;transform:none}
 .btn svg.i{width:16px;height:16px}
 .seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln)}
-.seg button{height:28px;padding:0 12px;border-radius:6px;font-size:13px;color:var(--ink2);transition:color .15s,background .15s}
+.seg button{height:28px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--ink2);transition:color .15s,background .15s}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--sf);color:var(--ink);font-weight:550;box-shadow:var(--sh)}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 16px}
-.tools .sp{flex:1}
+.tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0 0 16px}
+.tools-g{display:flex;align-items:center;gap:8px;min-width:0}
+.tools-f{justify-content:space-between}
+.tools-f .seg{flex:none}
+.tools-a{justify-content:flex-end}
+#pcount{min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+@media (min-width:600px){
+ .seg button{padding:0 12px}
+ .tools{flex-direction:row;align-items:center;justify-content:space-between;gap:8px 12px}
+ .tools-f{justify-content:flex-start;flex:1 1 auto}
+ .tools-a{flex:none}
+ #pcount{text-align:left;font-size:13px}
+}
 .muted{color:var(--ink2);font-size:13px}
 .savbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);font-size:13px;color:var(--ink2);transition:border-color .15s,color .15s}
 .savbtn:hover{border-color:var(--ln2);color:var(--ink)}
@@ -215,7 +229,7 @@ dialog::backdrop{background:rgba(11,12,14,.55);overscroll-behavior:contain}
 @keyframes sp{to{rotate:360deg}}
 
 /* toast */
-#toast{position:fixed;z-index:50;left:50%;translate:-50% 0;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);background:var(--ink);color:var(--bg);padding:8px 15px;border-radius:8px;font-size:13.5px;max-width:calc(100vw - 32px);box-shadow:var(--sh-lg);transition:opacity .18s,translate .18s;opacity:0;pointer-events:none}
+#toast{position:fixed;z-index:50;left:50%;translate:-50% 0;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + var(--dock-h) + 16px);background:var(--ink);color:var(--bg);padding:8px 15px;border-radius:8px;font-size:13.5px;max-width:calc(100vw - 32px);box-shadow:var(--sh-lg);transition:opacity .18s,translate .18s;opacity:0;pointer-events:none}
 #toast.on{opacity:1;translate:-50% -4px}
 
 /* two-col sections */
@@ -328,14 +342,17 @@ body.locked .skip,body.locked .rail,body.locked .col,body.locked .dock{visibilit
 <main id="main" tabindex="-1">
 <section id="v-photos">
  <div class="tools">
-  <div class="seg" id="flt" role="group" aria-label="文件类型">
-   <button data-f="" aria-pressed="true">全部</button><button data-f="JPG" aria-pressed="false">JPG</button><button data-f="ARW" aria-pressed="false">RAW</button><button data-f="MP4" aria-pressed="false">视频</button>
+  <div class="tools-g tools-f">
+   <div class="seg" id="flt" role="group" aria-label="文件类型">
+    <button data-f="" aria-pressed="true">全部</button><button data-f="JPG" aria-pressed="false">JPG</button><button data-f="ARW" aria-pressed="false">RAW</button><button data-f="MP4" aria-pressed="false">视频</button>
+   </div>
+   <span class="muted" id="pcount"></span>
   </div>
-  <span class="muted" id="pcount"></span>
-  <span class="sp"></span>
-  <button class="savbtn" id="bsave" type="button" aria-label="设置保存方式"><svg class="i" aria-hidden="true"><use href="#i-fd"/></svg><span>保存</span><b id="savlb">默认下载</b></button>
-  <button class="ib" id="prel" type="button" aria-label="重新读取存储卡"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg></button>
-  <button class="btn" id="bsel" type="button" aria-pressed="false">选择</button>
+  <div class="tools-g tools-a">
+   <button class="savbtn" id="bsave" type="button" aria-label="设置保存方式"><svg class="i" aria-hidden="true"><use href="#i-fd"/></svg><span>保存</span><b id="savlb">默认下载</b></button>
+   <button class="ib" id="prel" type="button" aria-label="重新读取存储卡"><svg class="i" aria-hidden="true"><use href="#i-re"/></svg></button>
+   <button class="btn" id="bsel" type="button" aria-pressed="false">选择</button>
+  </div>
  </div>
  <div id="gwrap"></div>
  <div class="more muted" id="pst" aria-live="polite" aria-atomic="true"></div>
@@ -964,6 +981,22 @@ function toggle(k,on){
  const t=tiles.get(k);if(t){t.classList.toggle("sel",on);t.querySelector(".pk").setAttribute("aria-pressed",on)}
  updSel();
 }
+const dockEl=document.querySelector(".dock");
+function syncDock(){
+ const vis=!$("sbar").hidden||!$("xf").hidden;
+ if(!vis){document.documentElement.style.removeProperty("--dock-h");return}
+ const h=Math.ceil(dockEl.getBoundingClientRect().height);
+ if(h>0)document.documentElement.style.setProperty("--dock-h",h+"px");
+ else document.documentElement.style.removeProperty("--dock-h");
+}
+function setXf(on){
+ $("xf").hidden=!on;
+ document.body.classList.toggle("xf-on",!!on);
+ syncDock();
+}
+if(typeof ResizeObserver==="function"&&dockEl)new ResizeObserver(syncDock).observe(dockEl);
+addEventListener("resize",syncDock);
+
 function updSel(){
  const n=sel.size,show=view==="photos"&&(n||selMode);
  $("sbar").hidden=!show;document.body.classList.toggle("selmode",!!show);
@@ -972,6 +1005,7 @@ function updSel(){
  $("sc").textContent=`已选 ${n} 张`;$("ss").textContent=n?fmtB(b):"点按照片即可选择";
  $("sdl").disabled=!n||xfer.on;
  $("sall").textContent=n&&view_list.every(f=>sel.has(keyOf(f)))?"全不选":"全选";
+ syncDock();
 }
 $("bsel").onclick=()=>{if(selMode||sel.size){selMode=false;[...sel].forEach(k=>toggle(k,false))}else selMode=true;updSel()};
 $("sx").onclick=()=>{selMode=false;[...sel].forEach(k=>toggle(k,false));updSel()};
@@ -1039,7 +1073,7 @@ $("lb").addEventListener("close",()=>{
 }
 
 /* ---------- batch download with smart save mode ---------- */
-function clearPendingShare(){xfer.pending=null;$("xsh").hidden=true}
+function clearPendingShare(){xfer.pending=null;$("xsh").hidden=true;syncDock()}
 async function tryShareFiles(files){
  if(!canShare||!navigator.canShare({files}))return false;
  await navigator.share({files});
@@ -1054,7 +1088,7 @@ async function download(list){
  const useShare=savePref.mode==="share"&&canShare;
  let done=0,ok=0,bad=0,t0=performance.now(),dirFall=false;
  const shareFiles=[];
- $("xf").hidden=false;updSel();$("xc").textContent="取消";$("xb").style.width="0";
+ setXf(true);updSel();$("xc").textContent="取消";$("xb").style.width="0";
  for(let i=0;i<list.length&&!sig.aborted;i++){
   const f=list[i];
   $("xt").textContent=`正在读取 ${i+1}/${list.length}`;$("xn").textContent=f.name;
@@ -1086,7 +1120,7 @@ async function download(list){
   }catch(e){
    if(e.name==="AbortError"){$("xt").textContent="已取消分享";$("xn").textContent=fmtB(done);return}
    if(e.name==="NotAllowedError"){
-    xfer.pending=shareFiles;$("xsh").hidden=false;
+    xfer.pending=shareFiles;$("xsh").hidden=false;syncDock();
     $("xt").textContent=`已就绪 ${shareFiles.length} 个文件`;$("xn").textContent="点击下方按钮唤起系统分享";return;
    }
   }
@@ -1108,7 +1142,7 @@ $("xshdl").onclick=async()=>{
  for(const sf of files){triggerDownload(sf,sf.name);await sleep(220)}
  $("xt").textContent=`已保存 ${files.length} 个文件`;$("xn").textContent="";
 };
-$("xc").onclick=()=>{if(xfer.on)xfer.ac.abort();else{clearPendingShare();$("xf").hidden=true}};
+$("xc").onclick=()=>{if(xfer.on)xfer.ac.abort();else{clearPendingShare();setXf(false)}};
 $("sdl").onclick=()=>{
  const l=view_list.filter(f=>sel.has(keyOf(f)));
  const rest=[...sel].filter(k=>!l.some(f=>keyOf(f)===k)).map(k=>cat.map.get(k)).filter(Boolean);
@@ -1261,6 +1295,7 @@ function clearPrivateState(){
  resetThumbs();tiles.clear();sel.clear();selMode=false;
  $("gwrap").replaceChildren();$("pst").innerHTML="";$("pcount").textContent="";
  mods=[];$("mlist").replaceChildren();st=null;view="";
+ clearPendingShare();setXf(false);updSel();
 }
 function enterApp(){
  stopLockTimer();auth.unlocked=true;auth.mode="ok";
