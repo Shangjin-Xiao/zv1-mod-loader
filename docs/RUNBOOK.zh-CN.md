@@ -15,7 +15,7 @@
 
 ---
 
-## 阶段 0 — 只读基线核验
+## 阶段 0：只读基线核验
 
 写任何文件前，先核对 5 个系统库完整 64 位 SHA-256（与 [HASHES.md](HASHES.md) 逐字一致）：
 
@@ -23,7 +23,7 @@
 /bin/busybox sha256sum /usr/lib/libtestcmd.so /usr/lib/viewUnified2.so /usr/lib/libObj.so /usr/lib/CautionConfig.so /usr/lib/viewUnified4.so
 ```
 
-若任一哈希不一致，**立刻停手**——当前固件与本偏移表不匹配。
+若任一哈希不一致，**立刻停手**，当前固件与本偏移表不匹配。
 
 ---
 
@@ -55,7 +55,7 @@
    push ZV1Hello.mod /setting/mlv2_pkg/mods/.ZV1Hello.mod.tmp
    push zv1_mlv2_loader.so /setting/.zv1_mlv2_loader.so.tmp
    ```
-3. 重新 `shell`，核对四项完整 64 位 SHA-256 及 `.so` 字节数（`17788`）：
+3. 重新 `shell`，核对四项完整 64 位 SHA-256 及 `.so` 字节数（`17816`，与 [HASHES.md](HASHES.md) 一致）：
    ```sh
    /bin/busybox sha256sum /setting/mlv2_pkg/boot-mod-loader/.mlv2.req.tmp /setting/mlv2_pkg/boot-mod-loader/.core.bin.tmp /setting/mlv2_pkg/mods/.ZV1Hello.mod.tmp /setting/.zv1_mlv2_loader.so.tmp
    /bin/busybox wc -c /setting/.zv1_mlv2_loader.so.tmp
@@ -92,7 +92,7 @@ echo "exit2=$?"
 
 ---
 
-## 阶段 1 后半段（武装入口 — 5a / 5b 双确认）
+## 阶段 1 后半段（武装入口，5a / 5b 双确认）
 
 ### 1.5a 先写 `/setting/mode/preload`（27 B，无换行）
 单独写 `preload` 不会触发加载，仍处于安全态。
@@ -111,7 +111,7 @@ printf '/setting/zv1_mlv2_loader.so' > /setting/mode/.preload.tmp && (/bin/busyb
 ```
 确认 `.disable` 仍在且为 `0` 字节、`.so` 完整哈希无误。
 
-### 1.5b 【高危转折点 — 确认 #1】写 `/setting/mode/dmode`（2 B `3p`，无换行）
+### 1.5b 【高危转折点 / 确认 #1】写 `/setting/mode/dmode`（2 B `3p`，无换行）
 ```sh
 printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/.dmode.tmp || true) && /bin/busybox sync && /bin/busybox mv /setting/mode/.dmode.tmp /setting/mode/dmode && /bin/busybox sync
 /bin/busybox xxd -p /setting/mode/dmode
@@ -151,9 +151,9 @@ printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/
 
 ---
 
-## 阶段 2 — 实机验收
+## 阶段 2：实机验收
 
-1. **自启日志与暂存核验**：`/tmp_bt/mlv2/core.bin` 哈希命中、`sd-managed` 与 `ZV1Hello.mod` 在位、`/tmp_bt/mlv2/loader.log` 见 `installed 51283615` / `alive fff76e38` / `active fff76e38`、`/setting/zv1_mlv2_loader.fails` 为 2 字节 `0\n`。
+1. **自启日志与暂存核验**：`/tmp_bt/mlv2/core.bin` 哈希命中、`sd-managed` 与 `ZV1Hello.mod` 在位、`/tmp_bt/mlv2/loader.log` 见 `installed c050b2fb`（Rev 2 shim FNV；Rev 1 为 `51283615`）/ `alive fff76e38` / `active fff76e38`、`/setting/zv1_mlv2_loader.fails` 为 2 字节 `0\n`。
 2. **插件实测**：MENU → **Mods** 页签 → 开关 **ZV1 Loader Test**，核验 `/tmp_bt/mods/zv1_hello.log` 写入 `ZV1_HELLO on` / `ZV1_HELLO off`。
 3. **日常加装插件**：直接将 `.mod` 放入 `/setting/mlv2_pkg/mods/` 并 `sync` 后冷启动即可，不受格式化或更换 SD 卡影响。
 
@@ -161,13 +161,13 @@ printf '3p' > /setting/mode/.dmode.tmp && (/bin/busybox chmod 644 /setting/mode/
 
 ## 回滚 A（完整卸载）与回滚 B（临时停用）
 
-### 回滚 B — 临时停用
+### 回滚 B：临时停用
 ```sh
 : > /setting/.zv1_mlv2_loader.disable.tmp && /bin/busybox sync && /bin/busybox mv /setting/.zv1_mlv2_loader.disable.tmp /setting/zv1_mlv2_loader.disable && /bin/busybox sync
 ```
 拔电池 `>= 30 s` 冷启动即可。
 
-### 回滚 A — 100% 恢复原厂态（严禁合并 `rm`，严禁 `rmdir /setting/mode`！）
+### 回滚 A：100% 恢复原厂态（严禁合并 `rm`，严禁 `rmdir /setting/mode`！）
 ```sh
 /bin/busybox rm -f /setting/mode/dmode /setting/mode/.dmode.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/dmode 2>&1
 /bin/busybox rm -f /setting/mode/preload /setting/mode/.preload.tmp && /bin/busybox sync && /bin/busybox ls -la /setting/mode/ 2>&1
