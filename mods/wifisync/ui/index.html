@@ -110,6 +110,8 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
 .prog i{display:block;height:100%;width:0;background:var(--ac);border-radius:2px;transition:width .18s}
 input[type=text],input[type=password]{width:100%;height:38px;padding:0 11px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);transition:border-color .15s}
 input[type=text]:focus,input[type=password]:focus{border-color:var(--ac)}
+input[aria-invalid=true],input[aria-invalid=true]:focus{border-color:var(--bad)}
+input[aria-invalid=true]:focus-visible{outline-color:var(--bad)}
 input:focus-visible{outline-offset:0}
 
 /* photos */
@@ -267,8 +269,17 @@ details.logd[open] .chev{rotate:90deg}
 .acard h2{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
 .acard .asub{font-size:13.5px;color:var(--ink2);margin:0 0 18px;line-height:1.55}
 .acard .fld{margin:0 0 12px}
+.acard input[type=text],.acard input[type=password]{height:44px}
+.pww{position:relative}
+.pww input{padding-right:48px}
+.pwt{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);transition:color .15s}
+.pwt:hover{color:var(--ink)}
+.pwt svg.i{width:18px;height:18px}
+.pwt .eye-off{display:none}
+.pwt[aria-pressed=true] .eye{display:none}
+.pwt[aria-pressed=true] .eye-off{display:block}
 .acard .aerr{min-height:20px;font-size:13px;color:var(--bad);margin:2px 0 12px;line-height:1.4}
-.acard .btn.pri{width:100%;height:40px;font-size:14px}
+.acard .btn.pri,.acard .aretry{width:100%;height:44px;font-size:14px}
 .acard .ahint{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--ln);font-size:12px;color:var(--ink2);line-height:1.55}
 body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-events:none}
 
@@ -295,6 +306,8 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.5 17.5 0 0 1-3.4 4.4M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 4.5-1"/></symbol>
 </svg>
 
 <nav class="rail" aria-label="功能导航">
@@ -467,11 +480,12 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
   <h2 id="atitle">正在验证…</h2>
   <p class="asub" id="asub">正在连接相机检查访问状态。</p>
   <div id="afields" hidden>
-   <div class="fld"><label for="apw" id="apwl">访问密码</label><input type="password" id="apw" autocomplete="current-password" minlength="4" maxlength="64" required></div>
-   <div class="fld" id="acfw" hidden><label for="acf">确认密码</label><input type="password" id="acf" autocomplete="new-password" minlength="4" maxlength="64"></div>
+   <div class="fld"><label for="apw" id="apwl">访问密码</label><div class="pww"><input type="password" id="apw" autocomplete="current-password" minlength="4" maxlength="64" aria-describedby="aerr" required><button class="pwt" id="apwt" type="button" data-pw="apw" aria-pressed="false" aria-label="显示密码"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
+   <div class="fld" id="acfw" hidden><label for="acf">确认密码</label><div class="pww"><input type="password" id="acf" autocomplete="new-password" minlength="4" maxlength="64" aria-describedby="aerr"><button class="pwt" id="acft" type="button" data-pw="acf" aria-pressed="false" aria-label="显示密码"><svg class="i eye"><use href="#i-eye"/></svg><svg class="i eye-off"><use href="#i-eye-off"/></svg></button></div></div>
    <div class="aerr" id="aerr" role="alert"></div>
    <button class="btn pri" id="asubbtn" type="submit">解锁</button>
   </div>
+  <button class="btn pri aretry" id="aretry" type="button" hidden><svg class="i"><use href="#i-re"/></svg><span>立即重试</span></button>
   <p class="ahint" id="ahint" hidden>忘记密码？请在相机 Mod 菜单 → WiFiSync ZV-1 → Web Password 中选择 Reset Password。</p>
  </form>
 </div>
@@ -1154,10 +1168,50 @@ $("mup").onclick=async()=>{
 };
 
 /* ---------- auth gate ---------- */
-const auth={unlocked:false,mode:"loading",retryTimer:0,retrySec:0,booted:false,checking:false};
+const auth={unlocked:false,mode:"loading",retryTimer:0,retrySec:0,pollTimer:0,booted:false,checking:false};
 function stopLockTimer(){if(auth.retryTimer){clearInterval(auth.retryTimer);auth.retryTimer=0}}
+function stopAuthPoll(){if(auth.pollTimer){clearTimeout(auth.pollTimer);auth.pollTimer=0}}
+function setRetryBusy(busy){
+ const b=$("aretry");
+ b.disabled=busy;
+ b.querySelector("span").textContent=busy?"正在重试…":"立即重试";
+}
+function resetPwVis(){
+ for(const [inp,btn] of [["apw","apwt"],["acf","acft"]]){
+  $(inp).type="password";
+  const b=$(btn);
+  b.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-label","显示密码");
+ }
+}
+function clearAuthErr(keepText){
+ $("apw").removeAttribute("aria-invalid");
+ $("acf").removeAttribute("aria-invalid");
+ if(!keepText)$("aerr").textContent="";
+}
+function setAuthErr(msg,target,selectText){
+ clearAuthErr(true);
+ $("aerr").textContent=msg;
+ if(target){
+  target.setAttribute("aria-invalid","true");
+  target.focus();
+  if(selectText)target.select();
+ }
+}
+for(const b of document.querySelectorAll(".pwt")){
+ b.onclick=()=>{
+  const inp=$(b.dataset.pw);
+  const show=inp.type==="password";
+  inp.type=show?"text":"password";
+  b.setAttribute("aria-pressed",show?"true":"false");
+  b.setAttribute("aria-label",show?"隐藏密码":"显示密码");
+ };
+}
+for(const id of ["apw","acf"]){
+ $(id).addEventListener("input",()=>clearAuthErr(auth.retrySec>0));
+}
 function setRetryCountdown(sec){
- stopLockTimer();auth.retrySec=Math.max(0,sec|0);
+ stopLockTimer();resetPwVis();clearAuthErr(true);auth.retrySec=Math.max(0,sec|0);
  const tick=()=>{
   if(auth.retrySec>0){
    $("asubbtn").disabled=true;
@@ -1175,15 +1229,19 @@ function showAuthScreen(mode,retryAfter){
  document.body.classList.add("locked");
  $("auth").hidden=false;
  $("afields").hidden=mode==="loading";
- $("aerr").textContent="";$("apw").value="";$("acf").value="";
+ $("aretry").hidden=mode!=="loading";
+ resetPwVis();clearAuthErr();
+ $("apw").value="";$("acf").value="";
  $("asubbtn").disabled=false;stopLockTimer();
  if(mode==="setup"){
+  stopAuthPoll();
   $("atitle").textContent="设置访问密码";
   $("asub").textContent="首次使用请设置 4 至 64 位密码，仅用于保护局域网相册与插件管理。";
   $("apwl").textContent="新密码";$("apw").autocomplete="new-password";
   $("acfw").hidden=false;$("asubbtn").textContent="设置并进入";$("ahint").hidden=false;
   setTimeout(()=>$("apw").focus(),40);
  }else if(mode==="login"){
+  stopAuthPoll();
   $("atitle").textContent="输入密码解锁";
   $("asub").textContent="请输入访问密码以浏览和导出存储卡照片。";
   $("apwl").textContent="访问密码";$("apw").autocomplete="current-password";
@@ -1194,6 +1252,7 @@ function showAuthScreen(mode,retryAfter){
   $("atitle").textContent="正在连接相机…";
   $("asub").textContent="无法检查访问状态，请确认已连入相机 Wi-Fi。";
   $("ahint").hidden=true;
+  setRetryBusy(auth.checking);
  }
 }
 function clearPrivateState(){
@@ -1205,9 +1264,9 @@ function clearPrivateState(){
  mods=[];$("mlist").replaceChildren();st=null;view="";
 }
 function enterApp(){
- stopLockTimer();auth.unlocked=true;auth.mode="ok";
+ stopLockTimer();stopAuthPoll();auth.unlocked=true;auth.mode="ok";
  document.body.classList.remove("locked");
- $("auth").hidden=true;$("apw").value="";$("acf").value="";$("aerr").textContent="";
+ $("auth").hidden=true;resetPwVis();clearAuthErr();$("apw").value="";$("acf").value="";
  if(!auth.booted){
   auth.booted=true;
   setInterval(()=>poll(false),10000);
@@ -1217,19 +1276,26 @@ function enterApp(){
  go(["photos","mods","status"].includes(location.hash.slice(1))?location.hash.slice(1):"photos");
 }
 async function checkAuth(){
- if(auth.checking)return;auth.checking=true;
+ if(auth.checking)return;
+ stopAuthPoll();
+ auth.checking=true;
+ setRetryBusy(true);
  try{
   const d=await api("/auth/status");
+  auth.checking=false;
+  setRetryBusy(false);
   if(!d.configured)showAuthScreen("setup",0);
   else if(!d.authenticated)showAuthScreen("login",d.retry_after||0);
   else enterApp();
  }catch(e){
+  auth.checking=false;
   showAuthScreen("loading",0);
-  setTimeout(()=>{auth.checking=false;checkAuth()},1500);
-  return;
+  setRetryBusy(false);
+  stopAuthPoll();
+  auth.pollTimer=setTimeout(()=>{auth.pollTimer=0;checkAuth()},1500);
  }
- auth.checking=false;
 }
+$("aretry").onclick=()=>{if(auth.checking)return;stopAuthPoll();checkAuth()};
 function handleUnauthorized(){
  if(!auth.unlocked)return;
  clearPrivateState();
@@ -1247,28 +1313,30 @@ $("aform").onsubmit=async e=>{
  if(auth.retrySec>0)return;
  const pw=$("apw").value,cf=$("acf").value;
  if(auth.mode==="setup"){
-  if(pw.length<4){$("aerr").textContent="密码至少需要 4 个字符";return}
-  if(pw.length>64){$("aerr").textContent="密码最多 64 个字符";return}
-  if(pw!==cf){$("aerr").textContent="两次输入的密码不一致";return}
-  $("asubbtn").disabled=true;$("aerr").textContent="";
+  if(pw.length<4){setAuthErr("密码至少需要 4 个字符",$("apw"));return}
+  if(pw.length>64){setAuthErr("密码最多 64 个字符",$("apw"));return}
+  if(pw!==cf){setAuthErr("两次输入的密码不一致",$("acf"));return}
+  $("asubbtn").disabled=true;clearAuthErr();
   try{await api("/auth/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw,confirm:cf})});toast("密码已设置");enterApp()}
   catch(err){
    const msg={weak_password:"密码长度须为 4 至 64 位",password_mismatch:"两次输入的密码不一致",already_configured:"密码已设置，请刷新登录"}[err.message]||("设置失败："+err.message);
-   $("aerr").textContent=msg;$("asubbtn").disabled=false;
+   const tgt=err.message==="password_mismatch"?$("acf"):err.message==="weak_password"?$("apw"):null;
+   $("asubbtn").disabled=false;
+   setAuthErr(msg,tgt);
    if(err.status===409)checkAuth();
   }
  }else if(auth.mode==="login"){
-  if(!pw){$("aerr").textContent="请输入访问密码";return}
-  $("asubbtn").disabled=true;$("aerr").textContent="";
+  if(!pw){setAuthErr("请输入访问密码",$("apw"));return}
+  $("asubbtn").disabled=true;clearAuthErr();
   try{await api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})});enterApp()}
   catch(err){
    if(err.status===429){setRetryCountdown((err.data&&err.data.retry_after)||30)}
    else if(err.status===401){
     const rem=err.data&&err.data.remaining;
-    $("aerr").textContent=rem!=null?`密码错误（剩余 ${rem} 次机会）`:"密码错误，请重试";
-    $("asubbtn").disabled=false;$("apw").select();
+    $("asubbtn").disabled=false;
+    setAuthErr(rem!=null?`密码错误（剩余 ${rem} 次机会）`:"密码错误，请重试",$("apw"),true);
    }else if(err.status===409){checkAuth()}
-   else{$("aerr").textContent="登录失败："+err.message;$("asubbtn").disabled=false}
+   else{$("asubbtn").disabled=false;setAuthErr("登录失败："+err.message)}
   }
  }
 };
