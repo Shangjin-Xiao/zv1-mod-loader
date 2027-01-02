@@ -130,9 +130,15 @@ input[type=text]:focus,input[type=password]:focus{border-color:var(--ac)}
 input:focus-visible{outline-offset:0}
 
 /* photos */
-.grp{display:flex;align-items:baseline;gap:8px;margin:24px 0 10px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+.grp{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-weight:600;font-size:14px;letter-spacing:-.01em}
 .grp:first-child{margin-top:2px}
-.grp span{font-weight:400;font-size:12.5px;color:var(--ink2)}
+.grp span{font-weight:400;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.grpsel{margin-left:auto;flex:none;height:26px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--ac);white-space:nowrap;opacity:0;transition:opacity .15s,background .15s,color .15s}
+.grpsel:hover{background:var(--ac-bg)}
+.grpsel[aria-pressed=true]{color:var(--ink2);background:var(--sf2)}
+.grpsel[aria-pressed=true]:hover{color:var(--ink)}
+.selmode .grpsel,.grp:hover .grpsel,.grpsel:focus-visible{opacity:1}
+@media (hover:none){.grpsel{opacity:.78}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px}
 @media (min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}}
 .tile{position:relative;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:var(--sf2);content-visibility:auto;contain-intrinsic-size:auto 110px}
@@ -437,7 +443,7 @@ body.locked .rail,body.locked .col,body.locked .dock{visibility:hidden;pointer-e
  <div class="selbar" id="sbar" hidden>
   <div class="c"><b id="sc">0 selected</b><span class="muted" id="ss"></span></div>
   <button class="btn" id="sall" type="button" data-i18n="photos.selectAll">Select All</button>
-  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg><span data-i18n="photos.saveOrig">Download</span></button>
+  <button class="btn pri" id="sdl" type="button"><svg class="i"><use href="#i-dl"/></svg><span id="sdllb" data-i18n="photos.saveFiles">Save Files</span></button>
   <button class="ib" id="sx" type="button" data-i18n-aria="photos.clearSel" aria-label="Clear selection"><svg class="i"><use href="#i-x"/></svg></button>
  </div>
 </div>
@@ -562,9 +568,20 @@ const I18N={
   "photos.selected":"Selected",
   "photos.selectAll":"Select All",
   "photos.deselectAll":"Deselect All",
-  "photos.saveOrig":"Download",
+  "photos.selectDay":"Select day",
+  "photos.deselectDay":"Deselect day",
+  "photos.selectDayAria":"Select all items from {lbl}",
+  "photos.deselectDayAria":"Deselect all items from {lbl}",
+  "photos.saveOrig":"Save Photos",
+  "photos.saveVideos":"Save Videos",
+  "photos.saveFiles":"Save Files",
   "photos.clearSel":"Clear selection",
-  "photos.selCount":"{n} selected",
+  "photos.selEmpty":"0 selected",
+  "photos.selPhoto1":"1 photo selected",
+  "photos.selPhotoN":"{n} photos selected",
+  "photos.selVid1":"1 video selected",
+  "photos.selVidN":"{n} videos selected",
+  "photos.selCount":"{n} items selected",
   "photos.selHint":"Tap items to select",
   "photos.dateUnknown":"Unknown date",
   "photos.item1":"1 item",
@@ -790,10 +807,21 @@ const I18N={
   "photos.selected":"已选",
   "photos.selectAll":"全选",
   "photos.deselectAll":"全不选",
+  "photos.selectDay":"选择当日",
+  "photos.deselectDay":"取消当日",
+  "photos.selectDayAria":"选择 {lbl} 全部素材",
+  "photos.deselectDayAria":"取消选择 {lbl} 全部素材",
   "photos.saveOrig":"保存原图",
+  "photos.saveVideos":"保存视频",
+  "photos.saveFiles":"保存原文件",
   "photos.clearSel":"取消选择",
-  "photos.selCount":"已选 {n} 张",
-  "photos.selHint":"点按照片即可选择",
+  "photos.selEmpty":"已选 0 项",
+  "photos.selPhoto1":"已选 1 张",
+  "photos.selPhotoN":"已选 {n} 张",
+  "photos.selVid1":"已选 1 个视频",
+  "photos.selVidN":"已选 {n} 个视频",
+  "photos.selCount":"已选 {n} 项",
+  "photos.selHint":"点按素材即可选择",
   "photos.dateUnknown":"日期未知",
   "photos.item1":"1 项",
   "photos.itemN":"{n} 项",
@@ -1425,7 +1453,7 @@ function doRender(){
  const flush=()=>{if(hdr)hdr.querySelector("span").textContent=hasVid?tn(cnt,"photos.item1","photos.itemN"):tn(cnt,"photos.photo1","photos.photoN")};
  for(const f of view_list){
   const d=(f.date||"").slice(0,10);
-  if(d!==day||!grid){flush();day=d;cnt=0;hasVid=false;hdr=h("div","grp",esc(dayLabel(f.date))+" <span></span>");grid=h("div","grid");frag.append(hdr,grid)}
+  if(d!==day||!grid){flush();day=d;cnt=0;hasVid=false;const lbl=dayLabel(f.date);hdr=h("div","grp",`${esc(lbl)} <span></span><button class="grpsel" type="button" data-day="${esc(d)}" data-lbl="${esc(lbl)}" aria-pressed="false" aria-label="${esc(t("photos.selectDayAria",{lbl}))}">${esc(t("photos.selectDay"))}</button>`);hdr.dataset.day=d;grid=h("div","grid");frag.append(hdr,grid)}
   if(f.ext==="MP4")hasVid=true;
   grid.append(tileFor(f));cnt++;
  }
@@ -1454,13 +1482,25 @@ function tileFor(f){
  return ti;
 }
 $("gwrap").onclick=e=>{
+ const gb=e.target.closest(".grpsel");
+ if(gb){toggleDay(gb.dataset.day);return}
  const ti=e.target.closest(".tile");if(!ti)return;
  if(e.target.closest(".pk")||selMode||sel.size)toggle(ti.k);
  else openLb(view_list.indexOf(ti.f));
 };
-function toggle(k,on){
- on=on??!sel.has(k);on?sel.add(k):sel.delete(k);
+function setTileSel(k,on){
+ on?sel.add(k):sel.delete(k);
  const ti=tiles.get(k);if(ti){ti.classList.toggle("sel",on);ti.querySelector(".pk").setAttribute("aria-pressed",on)}
+}
+function toggle(k,on){
+ setTileSel(k,on??!sel.has(k));
+ updSel();
+}
+function toggleDay(day){
+ const items=view_list.filter(f=>(f.date||"").slice(0,10)===day);
+ if(!items.length)return;
+ const on=!items.every(f=>sel.has(keyOf(f)));
+ for(const f of items)setTileSel(keyOf(f),on);
  updSel();
 }
 const dockEl=document.querySelector(".dock");
@@ -1483,15 +1523,38 @@ function updSel(){
  const n=sel.size,show=view==="photos"&&(n||selMode);
  $("sbar").hidden=!show;document.body.classList.toggle("selmode",!!show);
  $("bsel").textContent=show?t("photos.done"):t("photos.select");$("bsel").setAttribute("aria-pressed",!!show);
- let b=0;for(const k of sel)b+=(cat.map.get(k)||{}).size||0;
- $("sc").textContent=t("photos.selCount",{n});$("ss").textContent=n?fmtB(b):t("photos.selHint");
+ let b=0,photos=0,vids=0;
+ for(const k of sel){
+  const f=cat.map.get(k);if(!f)continue;
+  b+=f.size||0;
+  if(f.ext==="MP4")vids++;else photos++;
+ }
+ let scTxt,dlTxt;
+ if(!n){scTxt=t("photos.selEmpty");dlTxt=t("photos.saveFiles")}
+ else if(vids&&!photos){scTxt=tn(n,"photos.selVid1","photos.selVidN");dlTxt=t("photos.saveVideos")}
+ else if(photos&&!vids){scTxt=tn(n,"photos.selPhoto1","photos.selPhotoN");dlTxt=t("photos.saveOrig")}
+ else{scTxt=t("photos.selCount",{n});dlTxt=t("photos.saveFiles")}
+ $("sc").textContent=scTxt;$("ss").textContent=n?fmtB(b):t("photos.selHint");
+ $("sdllb").textContent=dlTxt;
  $("sdl").disabled=!n||xfer.on;
- $("sall").textContent=n&&view_list.every(f=>sel.has(keyOf(f)))?t("photos.deselectAll"):t("photos.selectAll");
+ $("sall").textContent=n&&view_list.length&&view_list.every(f=>sel.has(keyOf(f)))?t("photos.deselectAll"):t("photos.selectAll");
+ const dayStats=new Map();
+ for(const f of view_list){
+  const d=(f.date||"").slice(0,10);
+  let s=dayStats.get(d);if(!s){s={t:0,s:0};dayStats.set(d,s)}
+  s.t++;if(sel.has(keyOf(f)))s.s++;
+ }
+ for(const btn of $("gwrap").querySelectorAll(".grpsel")){
+  const s=dayStats.get(btn.dataset.day),all=!!(s&&s.t>0&&s.s===s.t);
+  btn.textContent=all?t("photos.deselectDay"):t("photos.selectDay");
+  btn.setAttribute("aria-pressed",all);
+  btn.setAttribute("aria-label",t(all?"photos.deselectDayAria":"photos.selectDayAria",{lbl:btn.dataset.lbl}));
+ }
  syncDock();
 }
-$("bsel").onclick=()=>{if(selMode||sel.size){selMode=false;[...sel].forEach(k=>toggle(k,false))}else selMode=true;updSel()};
-$("sx").onclick=()=>{selMode=false;[...sel].forEach(k=>toggle(k,false));updSel()};
-$("sall").onclick=()=>{const all=view_list.every(f=>sel.has(keyOf(f)));view_list.forEach(f=>toggle(keyOf(f),!all))};
+$("bsel").onclick=()=>{if(selMode||sel.size){selMode=false;[...sel].forEach(k=>setTileSel(k,false))}else selMode=true;updSel()};
+$("sx").onclick=()=>{selMode=false;[...sel].forEach(k=>setTileSel(k,false));updSel()};
+$("sall").onclick=()=>{const all=view_list.every(f=>sel.has(keyOf(f)));view_list.forEach(f=>setTileSel(keyOf(f),!all));updSel()};
 $("flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;$("flt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));doRender()};
 $("prel").onclick=()=>loadCatalog(true);
 
