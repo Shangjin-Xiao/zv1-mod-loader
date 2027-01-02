@@ -46,10 +46,10 @@ This document summarizes the sanitized offline and on-camera verification chain 
 
 ## 3. Revision 2 — Mods Tab-Bar Vertical-Line Fix (Hardware-Verified)
 
-- **Root Cause**: The initial ZV-1 shim (, FNV ) called  instead of the ZV-1 tab-bar icon widget offset , causing stray vertical-line artifacts to appear across the top MENU tab bar when switching tabs.
-- **Fix**: Patched  to target  (,  bytes, SHA-256 , shim FNV ) and rebuilt  ( bytes, SHA-256 ) with updated .
+- **Root Cause**: The initial ZV-1 shim (`shim+0x2c0`, FNV `0x51283615`) called `Widget::setMode(menu + 0x8690, 3)` instead of the ZV-1 tab-bar icon widget offset `menu + 0x097C`, causing stray vertical-line artifacts to appear across the top MENU tab bar when switching tabs.
+- **Fix**: Patched `shim+0x2c0` to target `menu + 0x097C` (`mlv2.req`, `1,144` bytes, SHA-256 `cc1f157fc70c44bba976d6d448200f1637dce399983d0c49c01e2a62e6dbe797`, shim FNV `0xc050b2fb`) and rebuilt `zv1_mlv2_loader.so` (`17,816` bytes, SHA-256 `21cb41e672050b3306387aa3c70c1cd3b55643339c42fa185b587a6c1b751cab`) with updated `ZV1_PIN_REQ_SHA256`.
 - **Offline Verification**:
-  -  confirmed exact Thumb-2  calculation at .
-  - : .
-  - : **ALL PASSED**.
-- **On-Camera Verification**: Atomic  -> SHA-256 ->  replacement on Sony ZV-1 CN fw 2.01; cold reboot and full MENU tab-bar traversal (including the Mods tab) confirmed all stray vertical lines are completely eliminated.
+  - `arm-linux-gnueabi-objdump` confirmed exact Thumb-2 `menu + 0x097C` calculation at `shim+0x2c0`.
+  - `verify_loader_symbols.py`: `38 undefined, 35 version-verified OK, 3 weak-unversioned, 0 failures`.
+  - `test_zv1_loader_host`: **ALL PASSED**.
+- **On-Camera Verification**: Atomic `.new` -> SHA-256 -> `mv` replacement on Sony ZV-1 CN fw 2.01; cold reboot and full MENU tab-bar traversal (including the Mods tab) confirmed all stray vertical lines are completely eliminated.
