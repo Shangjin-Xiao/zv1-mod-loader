@@ -117,3 +117,4 @@ docs/
 - `mods/wifisync` 基于 **[AlphaPrism-dev/prism-mods](https://github.com/AlphaPrism-dev/prism-mods)** `WiFiSync`（`Copyright (c) 2026 ivica00`，MIT License，详见 [mods/wifisync/LICENSE.upstream](mods/wifisync/LICENSE.upstream)）适配改造。
 - 采用 **MIT License** 开源，完整上游版权声明与许可原文见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **本仓库不包含任何 Sony 原厂库、固件镜像、反编译输出或编译好的二进制产物**。交叉编译时请从你自己的相机提取 `libc-2.11.2.so`、`libpthread-2.11.2.so` 与 `ld-2.11.2.so`。
+- [`mods/menutouchfull/`](mods/menutouchfull/README.md) — **MenuTouchFull ZV-1**：全菜单、Fn 12 宫格、参数条与回放手势触屏增强插件（MIT，部分参考 ZAKE-Z）。

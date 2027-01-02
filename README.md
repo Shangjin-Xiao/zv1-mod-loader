@@ -117,3 +117,4 @@ docs/
 - `mods/wifisync` is derived from **[AlphaPrism-dev/prism-mods](https://github.com/AlphaPrism-dev/prism-mods)** `WiFiSync` (`Copyright (c) 2026 ivica00`, MIT License; see [mods/wifisync/LICENSE.upstream](mods/wifisync/LICENSE.upstream)).
 - Licensed under the **MIT License**. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream copyright and license text.
 - **No Sony proprietary files are included** in this repository (no firmware dumps, `.so` libraries, or compiled `core.bin`/`mlv2.req` binaries). Extract `libc-2.11.2.so`, `libpthread-2.11.2.so`, and `ld-2.11.2.so` from your own camera to cross-compile.
+- [`mods/menutouchfull/`](mods/menutouchfull/README.md) — **MenuTouchFull ZV-1**: Full-menu, Fn 12-grid, belt selector, and playback touch navigation plugin (MIT, partial reference to ZAKE-Z).
